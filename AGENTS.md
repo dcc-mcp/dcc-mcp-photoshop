@@ -27,27 +27,27 @@ Other verified recipes — run `vx just` to list all: `lint`, `lint-format`,
 ## Agent control path
 
 AI agent runtimes default to the shared gateway through the
-`dcc-mcp` skill and `dcc-mcp-cli` REST commands:
+`dcc-mcp` skill and `dccmcp` REST commands (`dcc-mcp-cli` remains a compatibility alias):
 
 ```bash
-dcc-mcp-cli search --query "<task>" --dcc-type photoshop
-dcc-mcp-cli describe <tool-slug>
-dcc-mcp-cli call <tool-slug> --json '{"key":"value"}'
+dccmcp search --query "<task>" --dcc-type photoshop
+# Follow the returned next_step before calling the selected tool.
+dccmcp call <tool-slug> --json '{"key":"value"}'
 ```
 
-Use `dcc-mcp-cli list` for live instances and `dcc-mcp-cli dcc-types` for
+Use `dccmcp list` for live instances and `dccmcp dcc-types` for
 release-catalog support. IDE users may continue to configure the gateway MCP
 endpoint; adapter-local Python start APIs are for host bootstrap and tests.
 
 ### CLI availability and updates
 
-If `dcc-mcp-cli` is missing, obtain user consent before using the official
+If `dccmcp` is missing, obtain user consent before using the official
 install commands in the README Agent workflow. Keep an official build current
 with:
 
 ```bash
-dcc-mcp-cli update check
-dcc-mcp-cli update apply
+dccmcp update check
+dccmcp update apply
 ```
 
 `update apply` stages the latest CLI for the next launch; it does not replace
@@ -83,7 +83,7 @@ The UXP bridge is **generated, not vendored**: `adobepy install-bridge photoshop
 
 | Scenario | Path |
 |---|---|
-| AI agent / CLI runtime | `dcc-mcp` + `dcc-mcp-cli` over gateway REST `/v1/search`, `/v1/describe`, `/v1/call` |
+| AI agent / CLI runtime | `dcc-mcp` + `dccmcp` over gateway REST `/v1/search`, `/v1/describe`, `/v1/call` |
 | IDE user (Cursor, Claude Desktop) | Configure `mcpServers` → `url: "http://127.0.0.1:9765/mcp"` |
 | Development / debugging | Embedded mode: `dcc-mcp-photoshop --embedded` (MCP server + bridge in one process) |
 
