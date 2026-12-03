@@ -9,7 +9,8 @@ on:
 jobs:
   test:
     name: Test (Python ${{ matrix.python-version }} / ${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+    # Keep Python 3.8/3.9 on a runner that still provides those builds.
+    runs-on: ${{ matrix.os == 'ubuntu-latest' && (matrix.python-version == '3.8' || matrix.python-version == '3.9') && 'ubuntu-24.04' || matrix.os }}
     strategy:
       fail-fast: false
       matrix:
@@ -128,7 +129,7 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "${{ matrix.mode }}" == "floor" ]]; then
-            python -m pip install . "dcc-mcp-core==0.20.14"
+            python -m pip install . "dcc-mcp-core==0.22.2"
           else
             python -m pip install .
           fi

@@ -104,22 +104,22 @@ wheels = [
 
 [[package]]
 name = "dcc-mcp-core"
-version = "0.20.19"
+version = "0.22.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "dcc-mcp-server" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/55/8d/c4004fd831347f9efc2844e928ffd14dc6bbf01165fbbad75b3bfa69dc49/dcc_mcp_core-0.20.19.tar.gz", hash = "sha256:09f0b88b225581210a515810013887d9f8eaf47c2d0aa12eeb911f0bd4cd0906", size = 9314899, upload-time = "2026-08-25T19:22:12.936Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/64/62/b0fd86f71f14bae1dba6c6bb66b99589215dc990f1c1dd9749343bfc5f38/dcc_mcp_core-0.22.2.tar.gz", hash = "sha256:cc664ada35a2a9a2cd90959424fe16aeacc535b77894e247c40483253d327be2", size = 12975684, upload-time = "2026-11-28T14:32:30.344Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5d/3d/4173a59765db1513e191f80c48d6b332e2c03c15b89e0f72aa44d6b7c424/dcc_mcp_core-0.20.19-cp38-abi3-macosx_10_12_x86_64.macosx_11_0_arm64.macosx_10_12_universal2.whl", hash = "sha256:8f0b99e8d6416f4dd6d144175b88100aac75c74d515ea5f19c13f4adac61527d", size = 39565621, upload-time = "2026-08-25T19:22:00.173Z" },
-    { url = "https://files.pythonhosted.org/packages/91/ca/dd113b470a5c6fab3bd74543b90aded7d82de07673db33e9159612411d84/dcc_mcp_core-0.20.19-cp38-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:bbe1c630a278a90653c608e60dcf302bd301e108dd76fa7ae1a0b6362d901880", size = 21406655, upload-time = "2026-08-25T19:22:04.25Z" },
-    { url = "https://files.pythonhosted.org/packages/5c/65/318bf76ac88f29394020fdc8299bec35de25de7d185d92e467d6481afbbd/dcc_mcp_core-0.20.19-cp38-abi3-win_amd64.whl", hash = "sha256:d42a7aead024b43f62a986dbe2ea778eedf5c315e57c2ec1f116a45cf14dfd40", size = 20858180, upload-time = "2026-08-25T19:22:08.197Z" },
-    { url = "https://files.pythonhosted.org/packages/f2/37/37e8bbcf37864548970db56cac81c2842cee92b748d3907f76a15318a05a/dcc_mcp_core-0.20.19-py3-none-any.whl", hash = "sha256:7be806b7aabb1f2d17b829e7e894b8e3f9865fe183a1aa33538bcac208a729b7", size = 556943, upload-time = "2026-08-25T19:22:10.645Z" },
+    { url = "https://files.pythonhosted.org/packages/3e/dd/e70b534668bad372c89161539d25e5bac22afd462ed2628495c7db7285aa/dcc_mcp_core-0.22.2-cp38-abi3-macosx_10_12_universal2.macosx_10_12_x86_64.macosx_11_0_arm64.whl", hash = "sha256:b0a52bca76f0d84dafbd185164648e7516d8bb8a3658258d48aee954026f1cd7", size = 42479267, upload-time = "2026-11-28T14:32:20.785Z" },
+    { url = "https://files.pythonhosted.org/packages/cb/e0/c9006e6d57164ba2e7fcc5ac60823f23f20ce755d41083d091184fef559b/dcc_mcp_core-0.22.2-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:02b398f4db8c949229d54bbd84642ec1a1d2a03d5932f38395f9da0aa64b6d98", size = 23221255, upload-time = "2026-11-28T14:32:23.725Z" },
+    { url = "https://files.pythonhosted.org/packages/1a/77/4f99a08d6b8a06ffa9274eb03615a1c7c3b173afe341410ab1a71cccee08/dcc_mcp_core-0.22.2-cp38-abi3-win_amd64.whl", hash = "sha256:3a10b21ce7484fe81c1c1cd3361aaf50b904ef09c883644c0f9c8691bd817272", size = 22644331, upload-time = "2026-11-28T14:32:26.726Z" },
+    { url = "https://files.pythonhosted.org/packages/9e/77/ec367cf6c76218713974e8d188759817093dd052ad8d202f2f033a0a18a1/dcc_mcp_core-0.22.2-py3-none-any.whl", hash = "sha256:5470831557c279143e231b8570a956fd07c2c5aa501e561c4c7d1d1292f239dc", size = 1025839, upload-time = "2026-11-28T14:32:28.93Z" },
 ]
 
 [[package]]
 name = "dcc-mcp-photoshop"
-version = "0.1.43"
+version = "0.1.45"
 source = { editable = "." }
 dependencies = [
     { name = "adobepy" },
@@ -157,7 +157,7 @@ dev = [
 requires-dist = [
     { name = "adobepy", specifier = "==0.12.0" },
     { name = "build", marker = "extra == 'dev'" },
-    { name = "dcc-mcp-core", specifier = ">=0.20.14,<0.21.0" },
+    { name = "dcc-mcp-core", specifier = ">=0.22.2,<0.23.0" },
     { name = "hatchling", marker = "extra == 'dev'" },
     { name = "jsonschema", marker = "extra == 'dev'", specifier = ">=4.18" },
     { name = "pyfakefs", marker = "extra == 'dev'", specifier = ">=5.3" },
@@ -173,12 +173,12 @@ provides-extras = ["dev"]
 
 [[package]]
 name = "dcc-mcp-server"
-version = "0.19.17"
+version = "0.22.2"
 source = { registry = "https://pypi.org/simple" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/4a/66/3ee8d34a2f2e0b0f1b8ad06d1830ab39f42385df08ad5106262177f3d557/dcc_mcp_server-0.19.17-py3-none-macosx_10_12_universal2.macosx_10_12_x86_64.macosx_11_0_arm64.whl", hash = "sha256:2518dc9536d6d1243c11f974abf8a9c9bfc0a21d8798ee1c850908d5fd0bc54e", size = 33215462, upload-time = "2026-07-08T10:44:23.725Z" },
-    { url = "https://files.pythonhosted.org/packages/80/cf/39ea0e11889dce7a9896b6980f390d58f3350a3d7d8cb0e010a17c5550e9/dcc_mcp_server-0.19.17-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:ecb36c8ab23b8d88ca477a5a0420720140e14933ab52deaba412a54e62be299c", size = 17197102, upload-time = "2026-07-08T10:44:27.834Z" },
-    { url = "https://files.pythonhosted.org/packages/a1/1d/ea2eed285be0569ff0b5daafce561e00263e5f4a1d45226407c7c3230c5e/dcc_mcp_server-0.19.17-py3-none-win_amd64.whl", hash = "sha256:42647b8727b35420976eec2dc294653500bfdc702e3ac4f4738cc43911eb7b82", size = 16002451, upload-time = "2026-07-08T10:44:31.929Z" },
+    { url = "https://files.pythonhosted.org/packages/e9/fb/ed5af32329b6b6c5269925e15dec8342009d8991eac1072e71da0edf0d61/dcc_mcp_server-0.22.2-py3-none-macosx_10_12_universal2.macosx_10_12_x86_64.macosx_11_0_arm64.whl", hash = "sha256:d4bd03e2303a266679fb08fa141854ee59fc0a3745eca5c64379444f0368c116", size = 41790904, upload-time = "2026-11-28T14:32:16.146Z" },
+    { url = "https://files.pythonhosted.org/packages/51/37/0458540ab848f7fc146f1433f124b20c30373b48ddaaccdd82a4c7317e7a/dcc_mcp_server-0.22.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:81a1e5dbd21a63b244d342be9d42b7e3edff9b254e944578f19715c2d2528a67", size = 20976205, upload-time = "2026-11-28T14:32:21.001Z" },
+    { url = "https://files.pythonhosted.org/packages/1c/8e/4a77476c6ee781778510d098aa1168429347ef4a55442a6ddc12e9c9e96c/dcc_mcp_server-0.22.2-py3-none-win_amd64.whl", hash = "sha256:b68c88153da790803b1fd02202643f1c07d4f585b5344876c149898b7f781076", size = 20727598, upload-time = "2026-11-28T14:32:24.264Z" },
 ]
 
 [[package]]

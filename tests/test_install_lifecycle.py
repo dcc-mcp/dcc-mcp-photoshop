@@ -59,15 +59,16 @@ def test_packaged_install_schema_is_a_measured_core_contract_revision() -> None:
 
 
 def test_core_schema_anchor_is_keyed_by_the_core_release() -> None:
-    initial = core_schema_anchor(MIN_CORE_VERSION)
+    initial = core_schema_anchor("0.20.14")
     refreshed = core_schema_anchor("0.20.30")
 
     assert initial is not None and refreshed is not None
     assert initial.sha256 != refreshed.sha256
     assert core_schema_anchor("0.20.29") == initial
     assert core_schema_anchor("0.20.33") == refreshed
-    assert core_schema_anchor(CORE_SCHEMA_ANCHOR_MEASURED_THROUGH) is not None
-    assert core_schema_anchor("0.20.34") is None
+    assert core_schema_anchor(CORE_SCHEMA_ANCHOR_MEASURED_THROUGH) == refreshed
+    assert core_schema_anchor(MIN_CORE_VERSION) == refreshed
+    assert core_schema_anchor("0.22.3") is None
     assert core_schema_anchor("0.20.14rc1") is None
 
 
@@ -355,7 +356,7 @@ def test_install_plan_records_a_warning_for_an_opted_in_repackaged_host(tmp_path
         "probe_target_import",
         lambda *_args, **_kwargs: {
             "ok": True,
-            "modules": {"core": {"version": "0.20.36"}, "adobepy": {"version": "0.12.0"}},
+            "modules": {"core": {"version": "0.22.3"}, "adobepy": {"version": "0.12.0"}},
         },
     )
 
@@ -420,7 +421,7 @@ def test_lifecycle_credits_the_environment_opt_in_not_the_flag(tmp_path: Path, m
         "probe_target_import",
         lambda *_args, **_kwargs: {
             "ok": True,
-            "modules": {"core": {"version": "0.20.36"}, "adobepy": {"version": "0.12.0"}},
+            "modules": {"core": {"version": "0.22.3"}, "adobepy": {"version": "0.12.0"}},
         },
     )
 
@@ -483,7 +484,7 @@ def test_install_plan_honors_environment_interpreter_override(tmp_path: Path, mo
     monkeypatch.setattr(install_planning, "_python_version", lambda _path: "3.12.0")
     monkeypatch.setattr(install_planning, "probe_target_import", lambda *_: {"ok": False})
     monkeypatch.setattr(
-        install_planning, "package_version", lambda name: "0.20.19" if name == "dcc-mcp-core" else "0.1.38"
+        install_planning, "package_version", lambda name: "0.22.2" if name == "dcc-mcp-core" else "0.1.38"
     )
     monkeypatch.setattr(install_planning, "discover_photoshop_executable", lambda: (None, None))
 
@@ -817,7 +818,7 @@ def test_target_import_rejects_a_core_schema_that_drifted_from_its_measured_revi
 def test_target_import_accepts_an_unmeasured_core_release_without_a_pinned_digest(monkeypatch) -> None:
     from dcc_mcp_photoshop import install_verification
 
-    unmeasured_version = "0.20.34"
+    unmeasured_version = "0.22.3"
     assert core_schema_anchor(unmeasured_version) is None
 
     monkeypatch.setattr(
@@ -2787,7 +2788,7 @@ def _target_import_probe(adobepy_version: str):
                 "core": {
                     "distribution": "dcc-mcp-core",
                     "owned": True,
-                    "version": "0.20.36",
+                    "version": "0.22.3",
                     "module_path": __file__,
                 },
                 "adobepy": {
