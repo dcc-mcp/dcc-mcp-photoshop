@@ -42,7 +42,7 @@ def test_production_metadata_pins_the_reviewed_adobepy_runtime() -> None:
     dependencies = _toml("pyproject.toml")["project"]["dependencies"]
 
     assert dependencies.count("adobepy==0.12.0") == 1
-    assert dependencies.count("dcc-mcp-core>=0.20.14,<0.21.0") == 1
+    assert dependencies.count("dcc-mcp-core>=0.22.2,<0.23.0") == 1
     assert not any(dependency.startswith("adobepy>") for dependency in dependencies)
 
 
@@ -87,7 +87,7 @@ def test_checked_lock_has_one_current_root_and_reviewed_runtime() -> None:
     assert FINAL_VERSION.fullmatch(roots[0]["version"]) is not None
     assert [package["version"] for package in adobepy] == ["0.12.0"]
     assert len(core) == 1
-    assert (0, 20, 14) <= tuple(int(part) for part in core[0]["version"].split(".")) < (0, 21, 0)
+    assert (0, 22, 2) <= tuple(int(part) for part in core[0]["version"].split(".")) < (0, 23, 0)
     assert {item["name"]: item.get("specifier") for item in roots[0]["metadata"]["requires-dist"]}[
         "adobepy"
     ] == "==0.12.0"
@@ -275,7 +275,7 @@ def test_ci_resolves_core_floor_and_latest_and_checks_the_lock() -> None:
     lock_runs = "\n".join(str(step.get("run", "")) for step in lock["steps"])
 
     assert dependency["strategy"]["matrix"]["mode"] == ["floor", "latest"]
-    assert 'python -m pip install . "dcc-mcp-core==0.20.14"' in dependency_runs
+    assert 'python -m pip install . "dcc-mcp-core==0.22.2"' in dependency_runs
     assert "python -m pip install ." in dependency_runs
     assert "python -m pip check" in dependency_runs
     assert "python scripts/ci/check_installed_dependencies.py" in dependency_runs

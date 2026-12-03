@@ -14,9 +14,9 @@ INSTALL_EXIT_ACQUIRE = 20
 INSTALL_EXIT_INSTALL = 30
 INSTALL_EXIT_VERIFY = 40
 INSTALL_EXIT_REQUIRES_RESTART = 50
-MIN_CORE_VERSION = "0.20.14"
-MAX_CORE_VERSION_EXCLUSIVE = "0.21.0"
-CORE_SPECIFIER = ">=0.20.14,<0.21.0"
+MIN_CORE_VERSION = "0.22.2"
+MAX_CORE_VERSION_EXCLUSIVE = "0.23.0"
+CORE_SPECIFIER = f">={MIN_CORE_VERSION},<{MAX_CORE_VERSION_EXCLUSIVE}"
 # First release with authenticated session-free broker identity and canonical
 # process-start tokens. Older SDK/CLI combinations cannot pass live verification.
 ADOBEPY_MIN_VERSION = "0.12.0"
@@ -122,7 +122,8 @@ CORE_SCHEMA_ANCHORS: Tuple[Tuple[Tuple[int, int, int], CoreSchemaAnchor], ...] =
 # Highest Core release whose schema bytes were measured into CORE_SCHEMA_ANCHORS. A newer Core
 # release verifies without a pinned digest instead of failing, so a Core release can never
 # strand an installed adapter; add its row here (and bump this floor) once it is measured.
-CORE_SCHEMA_ANCHOR_MEASURED_THROUGH = "0.20.33"
+# Core 0.22.2 uses the same 4,899-byte v1 schema measured at 0.20.30.
+CORE_SCHEMA_ANCHOR_MEASURED_THROUGH = "0.22.2"
 
 
 def core_schema_anchor(core_version: str) -> Optional[CoreSchemaAnchor]:
