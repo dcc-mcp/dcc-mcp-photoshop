@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.1.46](https://github.com/dcc-mcp/dcc-mcp-photoshop/compare/v0.1.45...v0.1.46) (2026-12-04)
+
+
+### Bug Fixes
+
+* **install:** canonicalize Win32 device paths in broker identity checks ([80d8349](https://github.com/dcc-mcp/dcc-mcp-photoshop/commit/80d8349bd0da2f072b3ee28b51e7626330e6fec0))
+
+
+### Documentation
+
+* modernize docs contract, bump core floor and add MIT license ([9ffaea5](https://github.com/dcc-mcp/dcc-mcp-photoshop/commit/9ffaea54536e8c52b77ca14bb51288e136b95a72))
+* modernize docs contract, bump core floor and add MIT license ([83026f4](https://github.com/dcc-mcp/dcc-mcp-photoshop/commit/83026f4b9339ce201e2c7c48e61a812e04c0571d))
+* refresh the generated DCC-MCP host matrix pointer ([#159](https://github.com/dcc-mcp/dcc-mcp-photoshop/issues/159)) ([fb8d913](https://github.com/dcc-mcp/dcc-mcp-photoshop/commit/fb8d91331ee393e2413301f042896fff5b697ebc))
+
 ## [0.1.45](https://github.com/dcc-mcp/dcc-mcp-photoshop/compare/v0.1.44...v0.1.45) (2026-11-01)
 
 
