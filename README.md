@@ -24,47 +24,77 @@ This block is generated from the catalog entry in
 Re-run the generator after changing the catalog.
 <!-- dcc-mcp-coverage-pointer:end -->
 
-## Agent workflow
+## Install and enable with the official CLI
 
-AI agents should use the shared gateway through `dcc-mcp-cli`; IDE users may
-continue to use the MCP endpoint. Prefer typed skills and tools over raw scripts.
+The standard way to install and enable this adapter is the `dccmcp` CLI from
+[dcc-mcp/dcc-mcp-cli](https://github.com/dcc-mcp/dcc-mcp-cli). `dcc-mcp-cli`
+remains a compatibility alias for existing automation. The CLI is the control
+plane for every shell-capable agent; IDE users can keep using the MCP endpoint
+described in [MCP client configuration](#mcp-client-configuration).
 
 ### Install or update the CLI
 
-`dcc-mcp-cli` is the preferred control path for every shell-capable agent. If
-it is missing, ask the user before installing the latest official release:
+Install the latest official CLI release with the published installer. Review
+the script before running it; set `DCC_MCP_VERSION` to pin a specific release.
 
 ```bash
 # Linux/macOS
-curl -fsSL https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-core/main/scripts/install-cli.sh | sh
+curl -fL https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-cli/main/scripts/install-cli.sh -o install-cli.sh
+cat install-cli.sh
+sh ./install-cli.sh
+```
 
+```powershell
 # Windows PowerShell
-powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-core/main/scripts/install-cli.ps1 | iex"
+Invoke-WebRequest https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-cli/main/scripts/install-cli.ps1 -OutFile .\install-cli.ps1
+Get-Content -Raw .\install-cli.ps1
+& .\install-cli.ps1
 ```
 
-Keep an official build current through the release manifest:
+Windows users can also use `winget install --id DccMcp.DccMcpCli --exact`, and
+macOS users can use `brew tap dcc-mcp/tap && brew install dccmcp`. Keep the CLI
+current with `dccmcp update` (or the explicit `dccmcp update check` and
+`dccmcp update apply` forms). Updating the CLI does not update a running
+`dcc-mcp-server`; update that server in its own environment.
+
+### Install and enable Photoshop
+
+Browse the release catalog, install this adapter, and confirm the running
+Photoshop session is registered:
 
 ```bash
-dcc-mcp-cli update check
-dcc-mcp-cli update apply
+dccmcp dcc-types
+dccmcp list
+dccmcp search --query "<task>" --dcc-type photoshop
+dccmcp install --dcc-type photoshop --execute --json
+dccmcp wait-ready --dcc-type photoshop
+dccmcp list
 ```
 
-`update apply` downloads and stages the latest CLI for the next launch. It
-does not update a running `dcc-mcp-server`; update that server in its own
-environment.
+`install` builds an auditable plan by default; `--execute` applies it after
+consent gating. Use the plan-only form (`dccmcp install --dcc-type photoshop
+--json`) to review it first. `dcc-types` reports release-catalog support,
+and `list` reports live sessions.
+If a tool belongs to an inactive progressive skill, load it before retrying:
 
 ```bash
-dcc-mcp-cli dcc-types
-dcc-mcp-cli list
-dcc-mcp-cli search --query "<task>" --dcc-type photoshop
-dcc-mcp-cli describe <tool-slug>
-dcc-mcp-cli call <tool-slug> --json '{"key":"value"}'
+dccmcp load-skill <skill-name> --dcc-type photoshop
 ```
 
-`dcc-types` reports release-catalog support; `list` reports live sessions. If a
-tool belongs to an inactive progressive skill, call `dcc-mcp-cli load-skill <skill-name> --dcc-type photoshop` before retrying. For post-task improvement,
-attach a stable session id with `--meta-json`, query `dcc-mcp-cli stats --range 24h --session-id <task-id>`, then pass the bounded evidence to the
-`review_skill_improvement` prompt from `dcc-mcp-skills-creator`.
+```bash
+dccmcp describe <tool-slug>
+dccmcp call <tool-slug> --json '{"key":"value"}'
+```
+
+For post-task improvement, attach a stable session id with `--meta-json`, query
+`dccmcp stats --range 24h --session-id <task-id>`, then pass the bounded evidence
+to the `review_skill_improvement` prompt from `dcc-mcp-skills-creator`.
+
+## Agent workflow
+
+AI agents should use the shared gateway through `dccmcp` (the `dcc-mcp-cli`
+alias also works); IDE users may continue to use the MCP endpoint. Prefer typed
+skills and tools over raw scripts.
 
 
 Bring Adobe Photoshop to MCP-native AI agents.
@@ -86,7 +116,7 @@ The Python MCP server communicates with Photoshop through the adobepy Rust broke
 [![Python](https://img.shields.io/pypi/pyversions/dcc-mcp-photoshop?label=Python)](https://pypi.org/project/dcc-mcp-photoshop/)
 [![Photoshop](https://img.shields.io/badge/Photoshop-2022%2B-001E36)](https://www.adobe.com/products/photoshop.html)
 [![MCP](https://img.shields.io/badge/MCP-Streamable%20HTTP-6f42c1)](https://modelcontextprotocol.io/)
-[![dcc-mcp-core](https://img.shields.io/badge/dcc--mcp--core-%3E%3D0.20.14-blue)](https://github.com/dcc-mcp/dcc-mcp-core)
+[![dcc-mcp-core](https://img.shields.io/badge/dcc--mcp--core-%3E%3D0.22.2-blue)](https://github.com/dcc-mcp/dcc-mcp-core)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ## Why Use It
@@ -104,31 +134,55 @@ The Python MCP server communicates with Photoshop through the adobepy Rust broke
 
 ### Prerequisites
 
-Follow the cross-platform [Install SOP](install.md). It documents the pinned
-official adobepy CLI checksum release, env-only token contract, Adobe-signed
-Photoshop product attestation, and the currently blocked bounded UXP bootstrap.
+Install and update the official CLI as described in
+[Install and enable with the official CLI](#install-and-enable-with-the-official-cli).
+Photoshop 2022+ with UXP support must be available. For the legacy host-side
+wheel path only, also see the cross-platform [Install SOP](install.md); it
+documents the pinned official adobepy CLI checksum release, env-only token
+contract, Adobe-signed Photoshop product attestation, and the currently blocked
+bounded UXP bootstrap.
 
-### 1. Choose an installation path
+### 1. Install and enable the adapter (standard CLI path)
 
-For an Internal deployment with an approved prebuilt UXP bridge, use the
-studio's approved deployment tooling to create the Adobe debug-plugin link.
-The current `dcc-mcp-cli install` contract does not accept bridge source or
-debug-root arguments, so do not pass undocumented `--plugin-source` or
-`--adobe-debug-root` options. Skip `dcc-mcp-photoshop install --json --yes`
-for this path; it generates and owns a different bridge lifecycle.
+The `dccmcp` CLI owns discovery, installation, and readiness for the whole host
+matrix. Install the release catalog entry for this adapter and wait for a live
+Photoshop session:
 
-After the approved link is created, restart Photoshop and wait for the bridge
-to load before running `dcc-mcp-cli list`,
-`dcc-mcp-cli wait-ready --dcc-type photoshop`, and
-`dcc-mcp-photoshop verify --json`. A filesystem link alone is not live
-readiness.
+```bash
+dccmcp dcc-types
+dccmcp install --dcc-type photoshop --execute --json
+dccmcp wait-ready --dcc-type photoshop
+dccmcp list
+```
 
-For non-Internal deployments, install and use the adapter-owned lifecycle:
+`install` builds an auditable plan by default; `--execute` applies it after
+consent gating. Review it first with `dccmcp install --dcc-type photoshop --json`.
+
+A filesystem bridge link alone is not live readiness; `wait-ready` and `list`
+must report the running instance before tool calls will route to it.
+
+### Legacy and host-side paths
+
+These paths are supplementary and only apply when the official CLI cannot own
+the host lifecycle:
+
+- **Studio-managed deployment:** an Internal deployment with an approved
+  prebuilt UXP bridge uses the studio's approved deployment tooling to create
+  the Adobe debug-plugin link. The `dccmcp install` contract does not accept
+  bridge source or debug-root arguments, so do not pass undocumented
+  `--plugin-source` or `--adobe-debug-root` options, and skip
+  `dcc-mcp-photoshop install --json --yes` (it generates a different bridge
+  lifecycle). After the link is created, restart Photoshop and confirm live
+  readiness with `dccmcp list`, `dccmcp wait-ready --dcc-type photoshop`, and
+  `dcc-mcp-photoshop verify --json`.
+- **Adapter-owned lifecycle (wheel):** install the wheel and use the adapter CLI
+  for host-side staging and verification:
 
 ```bash
 python -m pip install dcc-mcp-photoshop
 dcc-mcp-photoshop install --json --dry-run
 dcc-mcp-photoshop install --json --yes
+dcc-mcp-photoshop verify --json
 ```
 
 ### 2. Configure your MCP client
@@ -615,10 +669,12 @@ pytest tests/
 ## Requirements
 
 - **Photoshop**: Adobe Photoshop 2022+ (UXP support required)
-- **Python** (pip path only): Python 3.8+
+- **Python** (pip path only): Python 3.8+ for this adapter. `dcc-mcp-core` keeps
+  Python 3.7 compatibility through 2026-12-31 as an organization policy; this
+  adapter's host side requires 3.8+ and does not change that shared contract.
 - **Dependencies** (auto-installed with pip):
-  - `dcc-mcp-core >= 0.20.14, < 0.21.0`
-  - `adobepy >= 0.1.0`
+  - `dcc-mcp-core >= 0.22.2, < 0.23.0`
+  - `adobepy == 0.12.0`
   - `websockets >= 12.0`
 - **Build** (to build standalone binary from source): Python 3.8+, [Rust toolchain](https://rustup.rs/), and PyOxidizer (`pip install pyoxidizer`)
 
@@ -632,7 +688,7 @@ pytest tests/
 
 | dcc-mcp-photoshop | dcc-mcp-core | adobepy | Sidecar Binary |
 |-------------------|-------------|---------|----------------|
-| current main | >=0.20.14,<0.21.0 | >=0.1.0 | dcc-mcp-server >=0.20.14 |
+| current main | >=0.22.2,<0.23.0 | ==0.12.0 | dcc-mcp-server >=0.22.2 |
 | 0.1.0-0.1.26 | >=0.12.14,<1.0.0 | >=0.1.0 | dcc-mcp-server >=0.12.14 |
 
 ## Distribution
@@ -709,7 +765,8 @@ Contributions are especially welcome from those with:
 - Photoshop automation knowledge
 - WebSocket and JSON-RPC protocol experience
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+Contributions are welcome; open an issue or pull request in this repository
+with a clear description of the change and its motivation.
 
 ## License
 

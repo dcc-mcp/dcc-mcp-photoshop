@@ -10,7 +10,7 @@ from dcc_mcp_photoshop import _standalone_entry
 def test_project_requires_core_with_stdin_parameter_forwarding():
     pyproject = (Path(__file__).parents[1] / "pyproject.toml").read_text(encoding="utf-8")
 
-    assert '"dcc-mcp-core>=0.20.14,<0.21.0"' in pyproject
+    assert '"dcc-mcp-core>=0.22.2,<0.23.0"' in pyproject
 
 
 def test_server_invocation_delegates_to_cli(monkeypatch):
