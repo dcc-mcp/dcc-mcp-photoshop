@@ -8,13 +8,23 @@ on:
 
 jobs:
   test:
-    name: Test (Python ${{ matrix.python-version }} / ${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+    name: Test (Python ${{ matrix.python-version }} / ${{ matrix.runner || matrix.os }})
+    runs-on: ${{ matrix.runner || matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
         python-version: ["3.8", "3.9", "3.10", "3.11", "3.12"]
+        include:
+          # actions/setup-python has no Python 3.8/3.9 builds for the Ubuntu
+          # 26.04 image behind ubuntu-latest. Keep those two lanes on 24.04,
+          # which still ships both interpreters, instead of dropping coverage.
+          - os: ubuntu-latest
+            python-version: "3.8"
+            runner: ubuntu-24.04
+          - os: ubuntu-latest
+            python-version: "3.9"
+            runner: ubuntu-24.04
 
     steps:
       - uses: actions/checkout@v4
