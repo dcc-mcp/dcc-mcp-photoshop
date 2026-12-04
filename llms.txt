@@ -9,7 +9,19 @@ MCP client -> dcc-mcp gateway (:9765) -> Photoshop adapter
            -> adobepy broker (:47391) -> loaded UXP bridge -> Photoshop
 ```
 
-## Quick start
+## Install and enable (official CLI)
+
+The standard path is the `dccmcp` CLI from dcc-mcp/dcc-mcp-cli; `dcc-mcp-cli`
+remains a compatibility alias. See the repository README for the published
+installer and platform package-manager commands.
+
+```powershell
+dccmcp install --dcc-type photoshop --execute
+dccmcp wait-ready --dcc-type photoshop
+dccmcp list
+```
+
+## Legacy wheel/broker quick start
 
 ```powershell
 # 1. Start the broker from an adobepy release bundle.
@@ -64,9 +76,9 @@ create_layer / set_layer_opacity / ...
 
 ## Dependencies and distribution
 
-- `dcc-mcp-core>=0.19.17,<1.0.0`
-- `adobepy>=0.1.0`
-- Python >=3.8
+- `dcc-mcp-core>=0.22.2,<0.23.0`
+- `adobepy==0.12.0`
+- Python >=3.8 (adapter host side); Core retains Python 3.7 compatibility through 2026-12-31
 - Photoshop 2025+ for the current adobepy bridge manifest
 - Adapter: PyPI or standalone binary from dcc-mcp-photoshop releases
 - Broker and UXP bridge template: adobepy release bundle

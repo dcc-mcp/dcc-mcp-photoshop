@@ -128,7 +128,7 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "${{ matrix.mode }}" == "floor" ]]; then
-            python -m pip install . "dcc-mcp-core==0.20.14"
+            python -m pip install . "dcc-mcp-core==0.22.2"
           else
             python -m pip install .
           fi
