@@ -24,6 +24,18 @@ from dcc_mcp_photoshop.install_contract import (
 )
 from dcc_mcp_photoshop.runtime_probe import probe_broker, probe_photoshop
 
+
+def _venv_safe_python_path(value: str | Path) -> Path:
+    """Return an absolute interpreter path without following venv symlinks.
+
+    ``Path.resolve()`` follows the ``python`` symlink inside a virtual
+    environment (created by ``uv venv`` or a standard POSIX venv) to the base
+    interpreter and drops access to that venv's site-packages. Lexical
+    normalization with ``os.path.abspath`` keeps the path inside the venv.
+    """
+    return Path(os.path.normpath(os.path.abspath(os.path.expanduser(str(value)))))
+
+
 Probe = Callable[[str, float], Dict[str, Any]]
 PythonProbe = Callable[[str, float], Dict[str, Any]]
 ProcessProbe = Callable[[int], Dict[str, Any]]
@@ -418,8 +430,8 @@ def probe_target_import(executable: str, timeout: float) -> dict[str, Any]:
     ):
         return {"ok": False, "error_type": "core_schema_mismatch"}
     try:
-        reported_python = Path(payload["python_executable"]).resolve()
-        selected_python = Path(executable).resolve()
+        reported_python = _venv_safe_python_path(payload["python_executable"])
+        selected_python = _venv_safe_python_path(executable)
     except (KeyError, OSError, TypeError):
         return {"ok": False, "error_type": "invalid_payload"}
     if reported_python != selected_python:
