@@ -45,12 +45,18 @@ def test_dotdot_after_symlinked_dir_selects_filesystem_interpreter(tmp_path: Pat
     resolves ``..`` lexically, so the OS oracle here is ``realpath`` itself.
     """
     root = tmp_path.resolve()
-    real_child = root / "real" / "child"
+    real = root / "real"
+    real_child = real / "child"
     (real_child / "bin").mkdir(parents=True)
     decoy_dir = root / "bin"
     decoy_dir.mkdir()
 
-    selected = real_child / "bin" / "python"
+    # ``alias/../bin`` OS-resolves to ``real/bin``: the symlink is followed
+    # before ``..`` is applied. That is the interpreter the helper must select;
+    # a lexical normpath would instead collapse to the decoy at ``root/bin``.
+    selected_dir = real / "bin"
+    selected_dir.mkdir()
+    selected = selected_dir / "python"
     decoy = decoy_dir / "python"
     selected.write_text("selected")
     decoy.write_text("decoy")
