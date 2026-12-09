@@ -29,19 +29,23 @@ from dcc_mcp_photoshop.install_contract import (
 )
 from dcc_mcp_photoshop.install_io import commit_bridge
 from dcc_mcp_photoshop.install_lifecycle import run_install_lifecycle
-from dcc_mcp_photoshop.install_verification import probe_target_import, verify_photoshop_rpc
+from dcc_mcp_photoshop.install_verification import (
+    _venv_safe_python_path,
+    probe_target_import,
+    verify_photoshop_rpc,
+)
 from dcc_mcp_photoshop.server import StartupState
 
 
 def _lexical_python_executable() -> str:
     """Return the interpreter path the way the installer normalizes it.
 
-    The installer keeps the selected ``python`` executable lexical so a venv
-    symlink retains its site-packages. Fixtures that feed or assert against the
-    installer must report the same path instead of ``Path.resolve()``, which
-    follows the link to the base interpreter and canonicalizes case on Windows.
+    Fixtures that feed or assert against the installer must use the same helper
+    as production so a venv symlink keeps its site-packages and a ``..`` after
+    a symlinked directory resolves like the OS. ``Path.resolve()`` follows the
+    link to the base interpreter and canonicalizes case on Windows.
     """
-    return os.path.normpath(os.path.abspath(os.path.expanduser(sys.executable)))
+    return str(_venv_safe_python_path(sys.executable))
 
 
 def _canonical_install_validator() -> Draft202012Validator:

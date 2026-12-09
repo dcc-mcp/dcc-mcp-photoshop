@@ -26,14 +26,18 @@ from dcc_mcp_photoshop.runtime_probe import probe_broker, probe_photoshop
 
 
 def _venv_safe_python_path(value: str | Path) -> Path:
-    """Return an absolute interpreter path without following venv symlinks.
+    """Return an absolute interpreter path that matches filesystem resolution.
 
     ``Path.resolve()`` follows the ``python`` symlink inside a virtual
     environment (created by ``uv venv`` or a standard POSIX venv) to the base
-    interpreter and drops access to that venv's site-packages. Lexical
-    normalization with ``os.path.abspath`` keeps the path inside the venv.
+    interpreter and drops access to that venv's site-packages. Instead, resolve
+    only the parent directory so a ``..`` after a symlinked directory selects
+    the same interpreter the OS would execute, and keep the final ``python``
+    component lexical so the venv link is preserved.
     """
-    return Path(os.path.normpath(os.path.abspath(os.path.expanduser(str(value)))))
+    absolute = Path(os.path.expanduser(str(value)))
+    parent = Path(os.path.realpath(str(absolute.parent)))
+    return parent / absolute.name
 
 
 Probe = Callable[[str, float], Dict[str, Any]]
