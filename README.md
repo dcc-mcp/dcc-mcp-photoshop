@@ -78,13 +78,26 @@ and `list` reports live sessions.
 If a tool belongs to an inactive progressive skill, load it before retrying:
 
 ```bash
-dccmcp load-skill <skill-name> --dcc-type photoshop
+dccmcp load-skill <skill-name> --instance-id <instance-id>
 ```
+
+Pass the selected hit's `instance_id` so loading targets the right instance
+when more than one Photoshop instance is routable.
 
 ```bash
 dccmcp describe <tool-slug>
 dccmcp call <tool-slug> --json '{"key":"value"}'
 ```
+
+In the default `local` profile, `dccmcp call` connects directly to the target
+instance's advertised `mcp_url` and is not counted in gateway statistics. For
+calls that must be counted, route them through the gateway with
+`--require-gateway --agent-session-id <task-id>`. If `search` returns a
+`next_step`, follow it to load a skill, describe the tool, or call it as directed.
+If a local result has no executable `next_step` (for example a skill candidate
+that is still unloaded, surfaced through a load hint or `load_state`), load the
+skill first with `dccmcp load-skill <skill-name> --instance-id <instance-id>`,
+then `dccmcp describe <tool-slug>` before calling it.
 
 For post-task improvement, attach a stable session id with `--meta-json`, query
 `dccmcp stats --range 24h --session-id <task-id>`, then pass the bounded evidence
