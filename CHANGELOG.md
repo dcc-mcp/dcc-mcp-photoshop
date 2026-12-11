@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.1.46](https://github.com/dcc-mcp/dcc-mcp-photoshop/compare/v0.1.45...v0.1.46) (2026-12-11)
+
+
+### Bug Fixes
+
+* **install:** canonicalize Win32 device paths in broker identity checks ([80d8349](https://github.com/dcc-mcp/dcc-mcp-photoshop/commit/80d8349bd0da2f072b3ee28b51e7626330e6fec0))
+
+
+### Documentation
+
+* clarify local call routing and search fallback ([2719562](https://github.com/dcc-mcp/dcc-mcp-photoshop/commit/271956200fb80c7af70a66203317a58e01e1af35))
+* disambiguate local skill loading and gateway profiles ([b8e7ded](https://github.com/dcc-mcp/dcc-mcp-photoshop/commit/b8e7dedcabb468cebae17382538b9992b45be323))
+* modernize docs contract, bump core floor and add MIT license ([9ffaea5](https://github.com/dcc-mcp/dcc-mcp-photoshop/commit/9ffaea54536e8c52b77ca14bb51288e136b95a72))
+* modernize docs contract, bump core floor and add MIT license ([83026f4](https://github.com/dcc-mcp/dcc-mcp-photoshop/commit/83026f4b9339ce201e2c7c48e61a812e04c0571d))
+* refresh Photoshop agent CLI guidance ([2d3a92c](https://github.com/dcc-mcp/dcc-mcp-photoshop/commit/2d3a92c6bb4908919da99cec82799fef393ed39c))
+* refresh Photoshop agent CLI guidance ([dd95e88](https://github.com/dcc-mcp/dcc-mcp-photoshop/commit/dd95e881ddbbe4654c34fe5ec90632f0c37fa69a))
+* refresh the generated DCC-MCP host matrix pointer ([#159](https://github.com/dcc-mcp/dcc-mcp-photoshop/issues/159)) ([fb8d913](https://github.com/dcc-mcp/dcc-mcp-photoshop/commit/fb8d91331ee393e2413301f042896fff5b697ebc))
+
 ## [0.1.45](https://github.com/dcc-mcp/dcc-mcp-photoshop/compare/v0.1.44...v0.1.45) (2026-11-01)
 
 
