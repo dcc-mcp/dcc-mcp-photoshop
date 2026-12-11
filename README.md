@@ -91,6 +91,10 @@ instance's advertised `mcp_url` and is not counted in gateway statistics. For
 calls that must be counted, route them through the gateway with
 `--require-gateway --agent-session-id <task-id>`. If `search` returns a
 `next_step`, follow it to load a skill, describe the tool, or call it as directed.
+If a local result has no executable `next_step` (for example a skill candidate
+that is still unloaded, surfaced through a load hint or `load_state`), load the
+skill first with `dccmcp load-skill <skill-name> --dcc-type photoshop`, then
+`dccmcp describe <tool-slug>` before calling it.
 
 For post-task improvement, attach a stable session id with `--meta-json`, query
 `dccmcp stats --range 24h --session-id <task-id>`, then pass the bounded evidence

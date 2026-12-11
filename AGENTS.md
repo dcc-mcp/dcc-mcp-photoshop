@@ -37,6 +37,13 @@ dccmcp search --query "<task>" --dcc-type photoshop
 dccmcp call <tool-slug> --json '{"key":"value"}'
 ```
 
+If a local search hit has no executable `next_step` (for example a skill
+candidate that is not loaded yet, surfaced through a load hint or `load_state`),
+load the skill first with `dccmcp load-skill <skill-name> --dcc-type photoshop`
+(keeping any returned `target_tool_slug`), then
+`dccmcp describe <tool-slug>` before calling it. Keep the `next_step` route
+when the result provides one.
+
 For calls that must be counted in gateway statistics, route them through the
 gateway with `--require-gateway --agent-session-id <task-id>`. Use
 `dccmcp list` for live instances and `dccmcp dcc-types` for release-catalog
@@ -87,7 +94,7 @@ The UXP bridge is **generated, not vendored**: `adobepy install-bridge photoshop
 
 | Scenario | Path |
 |---|---|
-| AI agent / CLI runtime | `dcc-mcp` + `dccmcp` over gateway REST `/v1/search`, `/v1/describe`, `/v1/call` |
+| AI agent / CLI runtime | `dcc-mcp` + `dccmcp`: the default `local` profile connects directly to the instance `mcp_url` and is not gateway-counted; remote profiles, `--gateway`, and `--require-gateway` use gateway REST `/v1/search`, `/v1/describe`, `/v1/call` |
 | IDE user (Cursor, Claude Desktop) | Configure `mcpServers` → `url: "http://127.0.0.1:9765/mcp"` |
 | Development / debugging | Embedded mode: `dcc-mcp-photoshop --embedded` (MCP server + bridge in one process) |
 
