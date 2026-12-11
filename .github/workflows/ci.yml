@@ -6,14 +6,70 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
+# Supersede redundant runs on rapid pushes to a PR, but never cancel a
+# running main-branch release validation mid-flight.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  # Documentation-only changes do not need the heavy test/build contracts.
+  # The result gates those jobs below; the lightweight lint jobs always run.
+  changes:
+    name: Detect documentation-only changes
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: filter
+        shell: bash
+        run: |
+          # Documentation-only classification applies to pull requests only.
+          # Pushes to main must always run the full matrix, including the
+          # macOS lane that is validated only on main, so force code=true.
+          if [[ "${{ github.event_name }}" != "pull_request" ]]; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            echo "Not a pull request; running the full validation matrix."
+            exit 0
+          fi
+          base="${{ github.event.pull_request.base.sha }}"
+          head="${{ github.event.pull_request.head.sha }}"
+          # --no-renames reports both the source and destination of a moved
+          # file, so a code file relocated under docs/ is still classified as
+          # a code change and cannot skip the heavy jobs.
+          changed="$(git diff --no-renames --name-only "$base" "$head")"
+          docs_only=true
+          while IFS= read -r file; do
+            [[ -z "$file" ]] && continue
+            case "$file" in
+              *.md|docs/*) ;;
+              *) docs_only=false; break ;;
+            esac
+          done <<< "$changed"
+          if [[ "$docs_only" == "true" ]]; then
+            echo "code=false" >> "$GITHUB_OUTPUT"
+            echo "Documentation-only change detected; heavy jobs will be skipped."
+          else
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          fi
+
   test:
     name: Test (Python ${{ matrix.python-version }} / ${{ matrix.runner || matrix.os }})
+    needs: [changes]
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ matrix.runner || matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # macOS runners queue slowly and are prone to cancellation on PRs;
+        # the full macOS lane is validated on main pushes instead.
+        os: ${{ github.event_name == 'pull_request' && fromJSON('["ubuntu-latest", "windows-latest"]') || fromJSON('["ubuntu-latest", "windows-latest", "macos-latest"]') }}
         python-version: ["3.8", "3.9", "3.10", "3.11", "3.12"]
         include:
           # actions/setup-python has no Python 3.8/3.9 builds for the Ubuntu
@@ -92,6 +148,8 @@ jobs:
 
   adobepy_cli_floor:
     name: adobepy CLI checksum floor
+    needs: [changes]
+    if: needs.changes.outputs.code == 'true'
     runs-on: windows-latest
     env:
       ADOBEPY_VERSION: "0.12.0"
@@ -121,6 +179,8 @@ jobs:
 
   dependency-contract:
     name: Dependency contract (${{ matrix.mode }})
+    needs: [changes]
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -147,6 +207,8 @@ jobs:
 
   lock-contract:
     name: Lock consistency contract
+    needs: [changes]
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v4
@@ -163,6 +225,8 @@ jobs:
 
   cli-smoke:
     name: CLI Smoke Test
+    needs: [changes]
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -197,6 +261,8 @@ jobs:
 
   release-workflow-integrity:
     name: Release workflow integrity
+    needs: [changes]
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v4
@@ -228,6 +294,7 @@ jobs:
     if: always()
     needs:
       [
+        changes,
         test,
         lint,
         lint-skills,
@@ -240,5 +307,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Require all CI jobs to pass
-        if: needs.test.result != 'success' || needs.lint.result != 'success' || needs.lint-skills.result != 'success' || needs.adobepy_cli_floor.result != 'success' || needs.dependency-contract.result != 'success' || needs.lock-contract.result != 'success' || needs.cli-smoke.result != 'success' || needs.release-workflow-integrity.result != 'success'
+        # Heavy jobs are skipped for documentation-only changes, so only
+        # require them when the diff contains code. Lint jobs always run.
+        if: >-
+          needs.changes.result != 'success' ||
+          needs.lint.result != 'success' ||
+          needs.lint-skills.result != 'success' ||
+          (needs.changes.outputs.code != 'true' && needs.changes.outputs.code != 'false') ||
+          (needs.changes.outputs.code == 'true' && (
+            needs.test.result != 'success' ||
+            needs.adobepy_cli_floor.result != 'success' ||
+            needs.dependency-contract.result != 'success' ||
+            needs.lock-contract.result != 'success' ||
+            needs.cli-smoke.result != 'success' ||
+            needs.release-workflow-integrity.result != 'success'
+          ))
         run: exit 1
