@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.47](https://github.com/dcc-mcp/dcc-mcp-photoshop/compare/v0.1.46...v0.1.47) (2026-12-12)
+
+
+### Features
+
+* refresh DCC Buddy branding for Photoshop ([de11321](https://github.com/dcc-mcp/dcc-mcp-photoshop/commit/de11321a953d54c57f990043b13dfd19d6fb6bb1))
+* refresh DCC Buddy branding for Photoshop ([0c4e6c3](https://github.com/dcc-mcp/dcc-mcp-photoshop/commit/0c4e6c347bc276dbb52e98164049722bbe8b0c2d))
+
 ## [0.1.46](https://github.com/dcc-mcp/dcc-mcp-photoshop/compare/v0.1.45...v0.1.46) (2026-12-11)
 
 
