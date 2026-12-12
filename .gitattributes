@@ -1,1 +1,7 @@
 src/dcc_mcp_photoshop/schemas/adapter-install-sop-v1.schema.json text eol=lf
+
+# Keep the reviewed adapter SVG bytes stable across checkouts.
+/docs/assets/dcc-mcp-photoshop.svg text eol=lf
+/docs/assets/dcc-buddy-photoshop-dark.svg text eol=lf
+/docs/assets/dcc-buddy-photoshop-icon.svg text eol=lf
+/docs/assets/dcc-buddy-photoshop-icon-dark.svg text eol=lf

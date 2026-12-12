@@ -1,19 +1,22 @@
-# dcc-mcp-photoshop
+# DCC Buddy for Photoshop
 
 <p align="center">
-  <img src="docs/assets/dcc-mcp-photoshop.svg" alt="DCC-MCP · PHOTOSHOP" width="600">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dcc-buddy-photoshop-dark.svg">
+    <img src="docs/assets/dcc-mcp-photoshop.svg" alt="DCC Buddy for Photoshop" width="600">
+  </picture>
 </p>
 
 <!-- dcc-mcp-coverage-pointer:start -->
 <!-- Generated from dcc-mcp-catalog.yml by scripts/generate_adapter_pointer.py in dcc-mcp/dcc-mcp-core. Do not edit by hand. -->
-## Part of the DCC-MCP host matrix
+## Part of the DCC Buddy host matrix
 
-**dcc-mcp-photoshop** — Core Photoshop adapter for DCC-MCP — Python bridge for a
+**dcc-mcp-photoshop** — Core Photoshop adapter for DCC Buddy — Python bridge for a
 Photoshop UXP plugin with one-click installer.
 
-It is one of **49 host adapters** in the DCC-MCP catalog. Every adapter speaks the same
-MCP protocol and builds on the same core runtime contract; each one exposes the tools
-its own host needs on top of that.
+It is one of **49 host adapters** in the DCC Buddy catalog. Every adapter speaks the
+same MCP protocol and builds on the same core runtime contract; each one exposes the
+tools its own host needs on top of that.
 
 - [All host adapters and install metadata](https://dcc-mcp.github.io/ecosystem)
 - [Host matrix on the core README](https://github.com/dcc-mcp/dcc-mcp-core#readme)

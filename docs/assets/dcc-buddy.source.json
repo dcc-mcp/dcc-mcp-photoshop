@@ -1,0 +1,31 @@
+{
+  "product": "DCC Buddy",
+  "host": "photoshop",
+  "source": "dcc-mcp/artwork",
+  "revision": "93d5f7b55ddb6877c1e3857d3e64252e6b17d667",
+  "version": "0.2.0-rc.1",
+  "manifest": "studio/adapters/manifest.json",
+  "manifestSha256": "29e3a18cd433cdf2c53e8a2fc39cbd134d61b2cbda1989c59490e35a804f4e74",
+  "assets": [
+    {
+      "path": "docs/assets/dcc-mcp-photoshop.svg",
+      "source": "studio/adapters/photoshop/lockup-light.svg",
+      "sha256": "60d01410ecee827a2b57f3587cbea69254c9f4badaf54d49471bad1229f37e88"
+    },
+    {
+      "path": "docs/assets/dcc-buddy-photoshop-dark.svg",
+      "source": "studio/adapters/photoshop/lockup-dark.svg",
+      "sha256": "08a0a1b267c959605b92581101ce3871e087bb0c5bcd2abc39eaffd61d8e9621"
+    },
+    {
+      "path": "docs/assets/dcc-buddy-photoshop-icon.svg",
+      "source": "studio/adapters/photoshop/icon-light.svg",
+      "sha256": "4595de9c96c99fbbc1d135b3e55433aebefb6e9cb05a26f2745b497beb214819"
+    },
+    {
+      "path": "docs/assets/dcc-buddy-photoshop-icon-dark.svg",
+      "source": "studio/adapters/photoshop/icon-dark.svg",
+      "sha256": "f3e4ff659f09e339059f1aae87646c523b1c012582c3f0f1b69779dee2524704"
+    }
+  ]
+}

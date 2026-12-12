@@ -1,6 +1,13 @@
-# dcc-mcp-photoshop
+# DCC Buddy for Photoshop
 
-将 Adobe Photoshop 接入 DCC MCP 网关。适配器通过 adobepy Broker 与 UXP
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dcc-buddy-photoshop-dark.svg">
+    <img src="docs/assets/dcc-mcp-photoshop.svg" alt="DCC Buddy for Photoshop" width="600">
+  </picture>
+</p>
+
+将 Adobe Photoshop 接入 DCC Buddy 网关。适配器通过 adobepy Broker 与 UXP
 Bridge 调用 Photoshop，不再维护独立的 9001 WebSocket 协议或 `.ccx` 包。
 
 ## 运行链路
