@@ -51,7 +51,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="dcc-mcp-photoshop",
         description=(
-            "DCC MCP Server for Adobe Photoshop\n\n"
+            "DCC Buddy for Photoshop\n\n"
             "Uses adobepy Rust broker to communicate with Photoshop.\n"
             "Requires: adobepy broker + UXP bridge running."
         ),

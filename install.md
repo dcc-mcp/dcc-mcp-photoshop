@@ -1,5 +1,10 @@
 # Requirements
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dcc-buddy-photoshop-icon-dark.svg">
+  <img align="right" src="docs/assets/dcc-buddy-photoshop-icon.svg" width="32" height="32" alt="">
+</picture>
+
 - Adobe Photoshop 2022 or newer.
 - Python 3.8 or newer for the wheel-based adapter path.
 - `dcc-mcp-core>=0.22.2,<0.23.0`. The installed Core package must carry the

@@ -1,6 +1,6 @@
 """Unified menu actions for dcc-mcp-photoshop.
 
-Provides Copy Instance ID, Server Info, and About DCC MCP actions
+Provides Copy Instance ID, Server Info, and About DCC Buddy actions
 aligning with PIP-2799 (Maya) and PIP-2796 (Houdini) implementations.
 
 Unlike Maya/Houdini where the menu is registered inside the DCC,
@@ -76,7 +76,7 @@ def set_clipboard_text(text: str) -> None:
 
 
 def copy_instance_id() -> str:
-    """Copy the DCC MCP instance UUID to the system clipboard.
+    """Copy the DCC Buddy instance UUID to the system clipboard.
 
     Returns:
         The instance ID that was copied.
@@ -152,6 +152,6 @@ def format_about() -> str:
     return (
         f"dcc-mcp-photoshop v{__version__}\n"
         f"Python {sys.version.split()[0]}\n\n"
-        "DCC MCP — AI-driven DCC automation.\n"
+        "DCC Buddy — AI-driven DCC automation.\n"
         "https://github.com/dcc-mcp/dcc-mcp-photoshop"
     )

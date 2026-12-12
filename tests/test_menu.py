@@ -199,6 +199,7 @@ class TestFormatServerInfo:
 class TestFormatAbout:
     def test_includes_version_and_repo_url(self):
         about = format_about()
+        assert "DCC Buddy" in about
         assert f"v{__version__}" in about
         assert "github.com/dcc-mcp/dcc-mcp-photoshop" in about
         assert f"Python {sys.version.split()[0]}" in about
