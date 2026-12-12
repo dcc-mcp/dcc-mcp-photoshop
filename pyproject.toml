@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "dcc-mcp-photoshop"
-version = "0.1.46"
+version = "0.1.47"
 description = "DCC Buddy for Photoshop — Edit documents and layers through MCP and the adobepy bridge"
 authors = [{ name = "Long Hao", email = "hal.long@outlook.com" }]
 readme = "README.md"
