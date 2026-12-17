@@ -1,0 +1,65 @@
+tools:
+- name: create_layer_mask
+  description: Create a layer mask on the active layer (reveal-all, hide-all, from selection, or grayscale)
+  source_file: scripts/create_layer_mask.py
+  execution: sync
+  read_only: false
+  destructive: false
+  idempotent: false
+  input_schema:
+    type: object
+    properties:
+      mask_type:
+        type: string
+        enum: [reveal-all, hide-all, selection, grayscale]
+        description: Mask source. "selection" requires an active selection.
+        default: reveal-all
+    additionalProperties: false
+- name: get_layer_mask
+  description: Read the active layer's mask state (has mask, enabled, mask type)
+  source_file: scripts/get_layer_mask.py
+  execution: sync
+  read_only: true
+  destructive: false
+  idempotent: true
+  input_schema:
+    type: object
+    properties: {}
+    additionalProperties: false
+- name: get_mask_summary
+  description: Read mask bounds and a reviewable gray-level pixel summary
+  source_file: scripts/get_mask_summary.py
+  execution: sync
+  read_only: true
+  destructive: false
+  idempotent: true
+  input_schema:
+    type: object
+    properties: {}
+    additionalProperties: false
+- name: set_mask_enabled
+  description: Enable or disable the active layer mask non-destructively
+  source_file: scripts/set_mask_enabled.py
+  execution: sync
+  read_only: false
+  destructive: false
+  idempotent: true
+  input_schema:
+    type: object
+    properties:
+      enabled:
+        type: boolean
+        description: True to enable the mask, False to disable it.
+        default: true
+    additionalProperties: false
+- name: delete_layer_mask
+  description: Delete the active layer mask (leaving layer pixels intact)
+  source_file: scripts/delete_layer_mask.py
+  execution: sync
+  read_only: false
+  destructive: true
+  idempotent: false
+  input_schema:
+    type: object
+    properties: {}
+    additionalProperties: false
