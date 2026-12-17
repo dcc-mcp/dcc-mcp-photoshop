@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.1.48](https://github.com/dcc-mcp/dcc-mcp-photoshop/compare/v0.1.47...v0.1.48) (2026-12-17)
+
+
+### Features
+
+* add layer mask and vector path skills for non-destructive compositing ([520b8d0](https://github.com/dcc-mcp/dcc-mcp-photoshop/commit/520b8d044d8fca4e4e77cfae114f05c88893e633))
+* add layer mask and vector path skills for non-destructive compositing ([5d72adf](https://github.com/dcc-mcp/dcc-mcp-photoshop/commit/5d72adf718b4118c93bb236357728b9cd11cb184))
+
+
+### Bug Fixes
+
+* align mask and path host contracts with Photoshop UXP APIs ([254a422](https://github.com/dcc-mcp/dcc-mcp-photoshop/commit/254a42293e8ed97c277382abaf19f3ef5de8e715))
+* read layer user-mask histogram via ActionManager channel target ([0923a04](https://github.com/dcc-mcp/dcc-mcp-photoshop/commit/0923a04c3ee790fd062fcb95251f674c39a66620))
+* use recorded user-mask channel class in make descriptor ([8b0db02](https://github.com/dcc-mcp/dcc-mcp-photoshop/commit/8b0db0291864d333a4cffe9924c206fd13dae817))
+
 ## [0.1.47](https://github.com/dcc-mcp/dcc-mcp-photoshop/compare/v0.1.46...v0.1.47) (2026-12-12)
 
 
