@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from adobe.dcc_mcp import action_result, adobe_error
+from adobe.dcc_mcp import adobe_error, adobe_success
 from adobe.photoshop import Photoshop
 from dcc_mcp_core.skill import skill_entry
 
@@ -37,10 +37,15 @@ def create_path(
     if doc_error:
         return adobe_error("Cannot create path", doc_error)
 
-    return action_result(
+    try:
+        created = _create(app, js, name)
+    except contract.MaskPathError as exc:
+        return adobe_error("Cannot create path", str(exc))
+
+    return adobe_success(
         f"Created vector path '{name}'",
-        lambda: _create(app, js, name),
         prompt="Use get_path to verify the path and its anchor count.",
+        **created,
     )
 
 

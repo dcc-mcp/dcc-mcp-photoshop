@@ -44,18 +44,34 @@ class TestMaskDescriptors:
             ("reveal-all", "revealAll"),
             ("hide-all", "hideAll"),
             ("selection", "revealSelection"),
-            ("grayscale", "grayscale"),
         ],
     )
-    def test_make_descriptor_shape(self, mask_type, mode):
+    def test_make_descriptor_uses_recorded_user_mask_action(self, mask_type, mode):
         descriptor = contract.make_mask_descriptor(mask_type)
         assert descriptor["_obj"] == "make"
-        assert descriptor["using"] == {"_enum": "channel", "_value": "mask"}
-        assert descriptor["newMode"] == {"_enum": "maskMode", "_value": mode}
+        assert descriptor["new"] == {"_enum": "channel", "_value": "mask"}
+        assert descriptor["at"] == {"_ref": "channel", "_enum": "channel", "_value": "mask"}
+        assert descriptor["using"] == {"_enum": "userMaskEnabled", "_value": mode}
+        assert "_target" not in descriptor
+        assert "newMode" not in descriptor
 
     def test_unknown_mask_type_rejected(self):
         with pytest.raises(contract.MaskPathError):
             contract.make_mask_descriptor("magic")
+
+    def test_grayscale_uses_flat_fill_descriptor_sequence(self):
+        descriptors = contract.build_mask_descriptors("grayscale", fill=160)
+        assert len(descriptors) == 2
+        assert descriptors[0] == contract.make_mask_descriptor("reveal-all")
+        fill = descriptors[1]
+        assert fill["_obj"] == "fill"
+        assert fill["at"] == {"_ref": "channel", "_enum": "channel", "_value": "mask"}
+        assert fill["color"] == {"_obj": "RGBColor", "red": 160, "green": 160, "blue": 160}
+
+    @pytest.mark.parametrize("bad", [-1, 256, "x"])
+    def test_grayscale_fill_out_of_range_rejected(self, bad):
+        with pytest.raises(contract.MaskPathError):
+            contract.build_mask_descriptors("grayscale", fill=bad)
 
     def test_toggle_descriptor(self):
         descriptor = contract.set_mask_enabled_descriptor(False)
@@ -79,6 +95,33 @@ class TestPathJsBuilders:
         js = contract.build_read_path_js('Cut "out"')
         assert "__NAME_JSON__" not in js
         assert json.dumps('Cut "out"') in js
+
+    def test_create_path_js_uses_documented_enums_and_modal_scope(self):
+        js = contract.build_create_path_js("Outline", [[0, 0], [5, 0], [5, 5]])
+        assert "PointKind.SMOOTHPOINT" in js
+        assert "ShapeOperation.SHAPEADD" in js
+        assert "executeAsModal" in js
+        assert 'kind: "smooth"' not in js
+        assert 'operation: "shape"' not in js
+
+    def test_read_path_js_uses_subpathitems_and_never_fakes_zero(self):
+        js = contract.build_read_path_js("Outline")
+        assert "subPathItems" in js
+        assert "subPaths" not in js
+        assert "path-points-unavailable" in js
+        assert "anchor-count-unavailable" in js
+
+    def test_mask_readers_use_actionmanager_and_active_layers(self):
+        for js in (contract.build_read_mask_js(), contract.build_read_mask_summary_js()):
+            assert "activeLayers" in js
+            assert "activeLayer" not in js.replace("activeLayers", "")
+            assert "hasUserMask" in js
+            assert "executeAsModal" in js
+        summary_js = contract.build_read_mask_summary_js()
+        assert "maskChannel.histogram" in summary_js
+        assert "getHistogram" not in summary_js
+        assert "b.top" in summary_js and "b.left" in summary_js
+        assert "b[0]" not in summary_js
 
     @pytest.mark.parametrize("bad", ["", "   ", None, 123])
     def test_invalid_path_name_rejected(self, bad):
@@ -123,15 +166,34 @@ class TestSummarizeSamples:
     def test_empty_samples(self):
         summary = contract.summarize_samples([], None)
         assert summary["sample_count"] == 0
-        assert summary["coverage"] is None
+        assert summary["total_pixels"] == 0
+        assert summary["mean_gray"] is None
 
-    def test_stats_and_clamping(self):
-        summary = contract.summarize_samples([-5, 0, 255, 999, "bad", 128], {"top": 0})
+    def test_histogram_bin_index_is_gray_and_count_is_weight(self):
+        # bin 0 has 1 px, bin 4 has 3 px, bin 8 has 1 px.
+        # total=5, mean=(0*1+4*3+8*1)/5=4.0, coverage=(3+1)/5=0.8.
+        samples = [0] * 9
+        samples[0], samples[4], samples[8] = 1, 3, 1
+        summary = contract.summarize_samples(samples, {"top": 0})
         assert summary["bounds"] == {"top": 0}
-        assert summary["sample_count"] == 5
-        assert summary["min"] == 0
-        assert summary["max"] == 255
-        assert summary["coverage"] == 0.6
+        assert summary["total_pixels"] == 5
+        assert summary["min_gray"] == 0
+        assert summary["max_gray"] == 8
+        assert summary["mean_gray"] == 4.0
+        assert summary["coverage"] == 0.8
+
+    def test_counts_are_not_clamped_to_255(self):
+        # A bin can hold far more than 255 pixels; clamping would corrupt mean.
+        summary = contract.summarize_samples([0, 1000, 0, 0, 0, 0, 0, 0, 0, 0])
+        assert summary["total_pixels"] == 1000
+        assert summary["mean_gray"] == 1.0
+        assert summary["coverage"] == 1.0
+
+    def test_all_zero_bins_is_empty_result(self):
+        summary = contract.summarize_samples([0, 0, 0])
+        assert summary["total_pixels"] == 0
+        assert summary["mean_gray"] is None
+        assert summary["coverage"] is None
 
 
 # ---------------------------------------------------------------------------
@@ -192,8 +254,9 @@ class TestCreateLayerMask:
         assert result["success"] is True
         assert result["context"]["mask_type"] == mask_type
         assert result["context"]["mask"]["hasMask"] is True
-        descriptor = app.batch_play.call_args.args[0][0]
-        assert descriptor["newMode"]["_value"] == contract.make_mask_descriptor(mask_type)["newMode"]["_value"]
+        descriptors = app.batch_play.call_args.args[0]
+        expected = contract.build_mask_descriptors(mask_type)
+        assert descriptors == expected
 
     def test_invalid_type_is_explicit_error(self):
         result = _run(MASK, "create_layer_mask", _FakeApp(), mask_type="magic")
@@ -226,11 +289,18 @@ class TestReadMaskTools:
         assert result["success"] is False
 
     def test_get_mask_summary_success(self):
-        app = _FakeApp(eval_results=[json.dumps({"samples": [0, 255, 128], "bounds": {"top": 0}})])
+        # Three bins: bin 1 has 2 px, bin 3 has 2 px -> mean 2.0, coverage 1.0.
+        app = _FakeApp(eval_results=[json.dumps({"samples": [0, 2, 0, 2], "bounds": {"top": 0}})])
         result = _run(SUMMARY, "get_mask_summary", app)
         assert result["success"] is True
-        assert result["context"]["sample_count"] == 3
-        assert result["context"]["coverage"] == 0.6667
+        assert result["context"]["total_pixels"] == 4
+        assert result["context"]["mean_gray"] == 2.0
+        assert result["context"]["coverage"] == 1.0
+
+    def test_get_mask_summary_unavailable_is_explicit_error(self):
+        app = _FakeApp(eval_results=[json.dumps({"error": "histogram-unavailable"})])
+        result = _run(SUMMARY, "get_mask_summary", app)
+        assert result["success"] is False
 
     def test_get_mask_summary_host_error(self):
         app = _FakeApp(eval_results=[json.dumps({"error": "no-layer-mask"})])
@@ -296,6 +366,17 @@ class TestPathTools:
         result = _run(CREATE_PATH, "create_path", app, name="Outline", anchors=[[0, 0], [1, 1]])
         assert result["success"] is False
         app.eval_js.assert_not_called()
+
+    def test_create_path_unreadable_anchor_count_is_explicit_error(self):
+        app = _FakeApp(
+            eval_results=[
+                json.dumps({"created": True, "name": "Outline", "anchorCount": 3}),
+                json.dumps({"error": "anchor-count-unavailable", "name": "Outline"}),
+            ]
+        )
+        result = _run(CREATE_PATH, "create_path", app, name="Outline", anchors=[[0, 0], [1, 1], [2, 2]])
+        assert result["success"] is False
+        assert "anchor-count-unavailable" in (result.get("error") or "")
 
     def test_create_path_no_document(self):
         app = _FakeApp(no_document=True)

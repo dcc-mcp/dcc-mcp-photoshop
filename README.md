@@ -355,7 +355,7 @@ Non-destructive layer-mask operations.
 
 | Tool | Description | Read-only |
 |------|-------------|-----------|
-| `create_layer_mask` | Add a mask: reveal-all, hide-all, from selection, or grayscale | ❌ |
+| `create_layer_mask` | Add a mask: reveal-all, hide-all, from selection, or flat grayscale fill (`fill` 0-255) | ❌ |
 | `get_layer_mask` | Read mask presence, type, and enabled state | ✅ |
 | `get_mask_summary` | Read mask bounds and a gray-level pixel summary for review | ✅ |
 | `set_mask_enabled` | Enable or disable the mask without deleting it | ❌ |

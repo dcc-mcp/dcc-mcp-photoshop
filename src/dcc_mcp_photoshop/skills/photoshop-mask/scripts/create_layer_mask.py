@@ -10,12 +10,13 @@ from dcc_mcp_photoshop import _mask_path as contract
 
 
 @skill_entry
-def create_layer_mask(mask_type: str = "reveal-all", **kwargs) -> dict:
+def create_layer_mask(mask_type: str = "reveal-all", fill: int = 128, **kwargs) -> dict:
     """Add a layer mask to the active layer.
 
     Args:
         mask_type: ``reveal-all``, ``hide-all``, ``selection`` (from the current
-            selection) or ``grayscale`` (from the layer's gray content).
+            selection) or ``grayscale`` (flat gray fill).
+        fill: Gray level ``[0, 255]`` for ``grayscale`` masks (default 128).
 
     Returns:
         dict: ActionResultModel with the read-back mask state, or an explicit
@@ -26,6 +27,8 @@ def create_layer_mask(mask_type: str = "reveal-all", **kwargs) -> dict:
             "Invalid mask type",
             f"mask_type must be one of: {', '.join(contract.MASK_TYPES)}",
         )
+    if not isinstance(fill, int) or not 0 <= fill <= 255:
+        return adobe_error("Invalid grayscale fill", "fill must be an integer within [0, 255]")
 
     app = Photoshop()
     doc_error = contract.active_document_error(app)
@@ -46,15 +49,20 @@ def create_layer_mask(mask_type: str = "reveal-all", **kwargs) -> dict:
                 "No active selection — make a selection first (e.g. select_rectangle).",
             )
 
+    try:
+        descriptors = contract.build_mask_descriptors(mask_type, fill)
+    except contract.MaskPathError as exc:
+        return adobe_error("Cannot create layer mask", str(exc))
+
     return action_result(
         f"Created {mask_type} layer mask",
-        lambda: _create_mask(app, mask_type),
+        lambda: _create_mask(app, mask_type, descriptors),
         prompt="Use get_layer_mask to verify the mask state.",
     )
 
 
-def _create_mask(app: Photoshop, mask_type: str) -> dict:
-    app.batch_play([contract.make_mask_descriptor(mask_type)], modal=True, command_name="Create layer mask")
+def _create_mask(app: Photoshop, mask_type: str, descriptors: list) -> dict:
+    app.batch_play(descriptors, modal=True, command_name="Create layer mask")
     return {"mask_type": mask_type, "mask": contract.read_mask_state(app)}
 
 

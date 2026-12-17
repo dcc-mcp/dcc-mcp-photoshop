@@ -12,8 +12,14 @@ tools:
       mask_type:
         type: string
         enum: [reveal-all, hide-all, selection, grayscale]
-        description: Mask source. "selection" requires an active selection.
+        description: Mask source. "selection" requires an active selection; "grayscale" fills the mask with a flat gray value.
         default: reveal-all
+      fill:
+        type: integer
+        minimum: 0
+        maximum: 255
+        description: Gray level (0-255) used by "grayscale" masks.
+        default: 128
     additionalProperties: false
 - name: get_layer_mask
   description: Read the active layer's mask state (has mask, enabled, mask type)

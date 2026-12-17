@@ -8,7 +8,9 @@ summary math without a running Photoshop host.
 
 Native end-to-end acceptance requires a deployed, authenticated broker and a
 loaded UXP bridge and is a separate gate.  This module never fabricates native
-results: it only shapes requests and interprets host payloads.
+results: it only shapes requests and interprets host payloads.  The UXP scripts
+below deliberately return structured ``{error: ...}`` objects instead of
+throwing so a host without a given API degrades into an explicit tool error.
 """
 
 from __future__ import annotations
@@ -16,15 +18,15 @@ from __future__ import annotations
 import json
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
-# Canonical mask source names exposed by ``create_layer_mask``.  The mapping
-# translates them to Photoshop ActionManager ``maskMode`` values.
+# Canonical mask source names exposed by ``create_layer_mask``.  The three
+# ActionManager modes map to Photoshop's ``userMaskEnabled`` enum values.
+# ``grayscale`` is handled by a separate descriptor sequence (mask + fill).
 MASK_TYPES: Tuple[str, ...] = ("reveal-all", "hide-all", "selection", "grayscale")
 
-_MASK_MODE = {
+_USER_MASK_MODE = {
     "reveal-all": "revealAll",
     "hide-all": "hideAll",
     "selection": "revealSelection",
-    "grayscale": "grayscale",
 }
 
 
@@ -38,25 +40,72 @@ class MaskPathError(ValueError):
 
 
 def make_mask_descriptor(mask_type: str) -> Dict[str, Any]:
-    """Build the ``batchPlay`` descriptor that adds a layer mask.
+    """Build the recorded Photoshop user-mask ``make`` descriptor.
+
+    The action structure follows Photoshop's "Add layer mask" recording:
+    create a ``mask`` channel (``new``), target the mask (``at``) and set
+    ``using`` to ``userMaskEnabled`` with the corresponding reveal mode.
+    ``grayscale`` is not a ``userMaskEnabled`` mode and is built by
+    :func:`make_grayscale_mask_descriptors` instead.
 
     Args:
-        mask_type: One of :data:`MASK_TYPES`.
+        mask_type: One of ``reveal-all``, ``hide-all``, ``selection``.
 
     Returns:
-        An ActionDescriptor dict for the ``make`` channel/mask operation.
+        An ActionDescriptor dict for the ``make`` operation.
 
     Raises:
-        MaskPathError: If ``mask_type`` is not supported.
+        MaskPathError: If ``mask_type`` is not supported by this descriptor.
     """
-    if mask_type not in MASK_TYPES:
+    if mask_type == "grayscale":
+        raise MaskPathError("grayscale mask requires the fill descriptor sequence")
+    if mask_type not in _USER_MASK_MODE:
         raise MaskPathError(f"invalid mask type: {mask_type!r}")
     return {
         "_obj": "make",
-        "_target": [{"_ref": "channel"}],
-        "using": {"_enum": "channel", "_value": "mask"},
-        "newMode": {"_enum": "maskMode", "_value": _MASK_MODE[mask_type]},
+        "new": {"_enum": "channel", "_value": "mask"},
+        "at": {"_ref": "channel", "_enum": "channel", "_value": "mask"},
+        "using": {"_enum": "userMaskEnabled", "_value": _USER_MASK_MODE[mask_type]},
     }
+
+
+def make_grayscale_mask_descriptors(fill: int = 128) -> List[Dict[str, Any]]:
+    """Build the descriptor sequence for a flat grayscale-filled mask.
+
+    A mask "from grayscale fill" is a reveal-all mask whose channel is then
+    filled with a flat gray value.  Defining the pixel source here (rather than
+    leaving it implicit) keeps the request shape honest.
+
+    Args:
+        fill: Gray level in ``[0, 255]`` written to the mask channel.
+
+    Raises:
+        MaskPathError: If ``fill`` is out of range.
+    """
+    try:
+        gray = int(fill)
+    except (TypeError, ValueError) as exc:
+        raise MaskPathError("grayscale fill must be an integer within [0, 255]") from exc
+    if not 0 <= gray <= 255:
+        raise MaskPathError("grayscale fill must be within [0, 255]")
+    return [
+        make_mask_descriptor("reveal-all"),
+        {
+            "_obj": "fill",
+            "at": {"_ref": "channel", "_enum": "channel", "_value": "mask"},
+            "using": {"_enum": "fillContents", "_value": "color"},
+            "color": {"_obj": "RGBColor", "red": gray, "green": gray, "blue": gray},
+            "opacity": {"_unit": "percentUnit", "_value": 100},
+            "mode": {"_enum": "blendMode", "_value": "normal"},
+        },
+    ]
+
+
+def build_mask_descriptors(mask_type: str, fill: int = 128) -> List[Dict[str, Any]]:
+    """Return the full descriptor list for a mask source type."""
+    if mask_type == "grayscale":
+        return make_grayscale_mask_descriptors(fill)
+    return [make_mask_descriptor(mask_type)]
 
 
 def set_mask_enabled_descriptor(enabled: bool) -> Dict[str, Any]:
@@ -77,61 +126,68 @@ def delete_mask_descriptor() -> Dict[str, Any]:
 # UXP JavaScript (reads; built as strings so they stay unit-testable)
 # ---------------------------------------------------------------------------
 
-_READ_MASK_JS = """(function () {
-  try {
+# ActionManager reads of document state must run inside executeAsModal in UXP.
+# The scripts select a layer from ``doc.activeLayers`` (the supported UXP
+# collection) and read mask state via ActionManager ``hasUserMask`` /
+# ``userMaskEnabled`` rather than the unsupported ``maskType`` / ``maskVisible``
+# layer properties.
+_READ_MASK_JS = """(async function () {
+  var result = await require("photoshop").core.executeAsModal(async function () {
     var ps = require("photoshop");
     var doc = ps.app.activeDocument;
     if (!doc) { return { error: "no-active-document" }; }
-    var layer = doc.activeLayer;
-    if (!layer) { return { error: "no-active-layer" }; }
-    var mt = layer.maskType;
-    var hasMask = mt !== undefined && mt !== null && String(mt) !== "0";
-    var visible = layer.maskVisible;
+    var active = doc.activeLayers || [];
+    if (!active.length) { return { error: "no-active-layer" }; }
+    var layer = active[0];
+    var props = await ps.action.batchPlay([
+      {_obj: "get", _target: [{_ref: "layer", _id: layer.id}], _property: "hasUserMask"},
+      {_obj: "get", _target: [{_ref: "layer", _id: layer.id}], _property: "userMaskEnabled"}
+    ], {});
+    var hasMask = !!(props[0] && props[0].hasUserMask);
+    var enabled = props[1] ? !!props[1].userMaskEnabled : null;
     return {
       layerId: layer.id,
       layerName: layer.name,
-      hasMask: !!hasMask,
-      maskType: hasMask ? String(mt) : null,
-      maskEnabled: visible === undefined ? null : !!visible
+      hasMask: hasMask,
+      maskEnabled: hasMask ? enabled : null
     };
-  } catch (e) {
-    return { error: "host-exception", message: String(e && e.message ? e.message : e) };
-  }
+  }, { commandName: "Read layer mask state" });
+  return result;
 })()"""
 
-_READ_MASK_SUMMARY_JS = """(function () {
-  try {
+_READ_MASK_SUMMARY_JS = """(async function () {
+  var result = await require("photoshop").core.executeAsModal(async function () {
     var ps = require("photoshop");
     var doc = ps.app.activeDocument;
     if (!doc) { return { error: "no-active-document" }; }
-    var layer = doc.activeLayer;
-    if (!layer) { return { error: "no-active-layer" }; }
-    var mt = layer.maskType;
-    if (mt === undefined || mt === null || String(mt) === "0") {
-      return { error: "no-layer-mask" };
-    }
-    var bounds = null;
-    if (layer.bounds) {
-      var b = layer.bounds;
-      bounds = { top: b[0], left: b[1], bottom: b[2], right: b[3] };
-    }
-    var samples = [];
+    var active = doc.activeLayers || [];
+    if (!active.length) { return { error: "no-active-layer" }; }
+    var layer = active[0];
+    var state = await ps.action.batchPlay([
+      {_obj: "get", _target: [{_ref: "layer", _id: layer.id}], _property: "hasUserMask"}
+    ], {});
+    if (!state.length || !state[0].hasUserMask) { return { error: "no-layer-mask" }; }
     var channels = doc.channels || [];
+    var maskChannel = null;
     for (var i = 0; i < channels.length; i++) {
-      var ch = channels[i];
-      if (ch.kind === "mask" && typeof ch.getHistogram === "function") {
-        var hist = ch.getHistogram();
-        if (hist && hist.length) { samples = Array.prototype.slice.call(hist); }
-        break;
-      }
+      if (channels[i].kind === "mask") { maskChannel = channels[i]; break; }
     }
-    return { bounds: bounds, samples: samples, source: samples.length ? "histogram" : "unavailable" };
-  } catch (e) {
-    return { error: "host-exception", message: String(e && e.message ? e.message : e) };
-  }
+    if (!maskChannel) { return { error: "mask-channel-unavailable" }; }
+    var histogram = null;
+    try { histogram = maskChannel.histogram; }
+    catch (e) { return { error: "histogram-unavailable", message: String(e) }; }
+    if (!histogram || !histogram.length) { return { error: "histogram-unavailable" }; }
+    var bounds = null;
+    try {
+      var b = maskChannel.bounds;
+      if (b) { bounds = { top: b.top, left: b.left, bottom: b.bottom, right: b.right }; }
+    } catch (e) { bounds = null; }
+    return { bounds: bounds, samples: Array.prototype.slice.call(histogram), source: "histogram" };
+  }, { commandName: "Read mask summary" });
+  return result;
 })()"""
 
-_CREATE_PATH_JS = """(function () {
+_CREATE_PATH_JS = """(async function () {
   var args = __ARGS_JSON__;
   try {
     var ps = require("photoshop");
@@ -140,18 +196,22 @@ _CREATE_PATH_JS = """(function () {
     if (!doc.pathItems || typeof doc.pathItems.add !== "function") {
       return { error: "path-api-unavailable" };
     }
-    var pts = args.anchors.map(function (p) {
-      return { anchor: [p[0], p[1]], leftDirection: [p[0], p[1]],
-               rightDirection: [p[0], p[1]], kind: "smooth" };
-    });
-    var subpath = { operation: "shape", closed: args.closed, entireSubPath: pts };
-    var path = doc.pathItems.add(args.name, [subpath]);
-    return {
-      created: true,
-      name: path.name,
-      anchorCount: pts.length,
-      closed: args.closed
-    };
+    return await ps.core.executeAsModal(async function () {
+      var PointKind = ps.constants.PointKind;
+      var ShapeOperation = ps.constants.ShapeOperation;
+      var pts = args.anchors.map(function (p) {
+        return { anchor: [p[0], p[1]], leftDirection: [p[0], p[1]],
+                 rightDirection: [p[0], p[1]], kind: PointKind.SMOOTHPOINT };
+      });
+      var subpath = { operation: ShapeOperation.SHAPEADD, closed: args.closed, entireSubPath: pts };
+      var path = doc.pathItems.add(args.name, [subpath]);
+      return {
+        created: true,
+        name: path.name,
+        anchorCount: pts.length,
+        closed: args.closed
+      };
+    }, { commandName: "Create vector path" });
   } catch (e) {
     return { error: "host-exception", message: String(e && e.message ? e.message : e) };
   }
@@ -167,13 +227,18 @@ _READ_PATH_JS = """(function () {
     for (var i = 0; i < doc.pathItems.length; i++) {
       var item = doc.pathItems[i];
       if (item.name === name) {
+        var subpaths = item.subPathItems;
+        if (!subpaths) { return { error: "subpaths-unavailable", name: name }; }
         var count = 0;
         try {
-          var subpaths = item.subPaths || [];
           for (var s = 0; s < subpaths.length; s++) {
-            count += (subpaths[s].pathPoints || []).length;
+            var points = subpaths[s].pathPoints;
+            if (!points) { return { error: "path-points-unavailable", name: name }; }
+            count += points.length;
           }
-        } catch (e) { count = 0; }
+        } catch (e) {
+          return { error: "anchor-count-unavailable", name: name, message: String(e) };
+        }
         return { exists: true, name: item.name, anchorCount: count };
       }
     }
@@ -190,7 +255,7 @@ def build_read_mask_js() -> str:
 
 
 def build_read_mask_summary_js() -> str:
-    """Return UXP JS that reads mask bounds and a coarse pixel histogram."""
+    """Return UXP JS that reads mask bounds and a gray-level histogram."""
     return _READ_MASK_SUMMARY_JS
 
 
@@ -300,37 +365,42 @@ def read_mask_state(app: Any) -> Dict[str, Any]:
 
 
 def read_mask_summary(app: Any) -> Dict[str, Any]:
-    """Read mask bounds plus a reviewable pixel summary from the host."""
+    """Read mask bounds plus a reviewable weighted histogram summary."""
     payload = parse_result(app.eval_js(build_read_mask_summary_js()), context="mask summary")
     return summarize_samples(payload.get("samples") or [], payload.get("bounds"))
 
 
 def summarize_samples(samples: Sequence[Any], bounds: Optional[Mapping[str, Any]] = None) -> Dict[str, Any]:
-    """Compute a reviewable pixel summary from a mask histogram.
+    """Compute gray-level statistics from a mask histogram.
 
-    ``samples`` are gray-level counts/bins from the mask histogram; values are
-    clamped to ``[0, 255]``.  ``coverage`` is the fraction of non-zero samples,
-    a cheap "how much is revealed" signal that is stable across hosts.
+    A Photoshop histogram is a 256-bin array where the **bin index** is the
+    gray level and the **bin count** is the number of pixels at that level.
+    The mean is therefore weighted by counts and ``coverage`` is the fraction
+    of pixels in non-zero bins.  Counts are never clamped to 255 (that would
+    silently corrupt the statistics); negative counts are treated as zero.
     """
-    values: List[int] = []
-    for sample in samples or []:
+    bins: List[Tuple[int, int]] = []
+    for index, sample in enumerate(samples or []):
         try:
-            value = int(sample)
+            count = int(sample)
         except (TypeError, ValueError):
             continue
-        values.append(max(0, min(255, value)))
+        bins.append((index, max(0, count)))
+    total = sum(count for _, count in bins)
     summary: Dict[str, Any] = {
         "bounds": dict(bounds) if isinstance(bounds, Mapping) else None,
-        "sample_count": len(values),
-        "min": None,
-        "max": None,
-        "mean": None,
+        "sample_count": len(bins),
+        "total_pixels": total,
+        "min_gray": None,
+        "max_gray": None,
+        "mean_gray": None,
         "coverage": None,
     }
-    if not values:
+    if total <= 0:
         return summary
-    summary["min"] = min(values)
-    summary["max"] = max(values)
-    summary["mean"] = round(float(sum(values)) / len(values), 2)
-    summary["coverage"] = round(float(sum(1 for value in values if value > 0)) / len(values), 4)
+    occupied = [(index, count) for index, count in bins if count > 0]
+    summary["min_gray"] = min(index for index, _ in occupied)
+    summary["max_gray"] = max(index for index, _ in occupied)
+    summary["mean_gray"] = round(float(sum(index * count for index, count in bins)) / total, 2)
+    summary["coverage"] = round(float(sum(count for index, count in bins if index > 0)) / total, 4)
     return summary
