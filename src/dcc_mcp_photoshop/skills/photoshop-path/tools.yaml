@@ -1,0 +1,48 @@
+tools:
+- name: create_path
+  description: Create a closed vector path from three or more [x, y] anchor points
+  source_file: scripts/create_path.py
+  execution: sync
+  read_only: false
+  destructive: false
+  idempotent: false
+  input_schema:
+    type: object
+    properties:
+      name:
+        type: string
+        description: Non-empty name for the new path.
+      anchors:
+        type: array
+        minItems: 3
+        description: Three or more [x, y] document-coordinate anchor points.
+        items:
+          type: array
+          minItems: 2
+          maxItems: 2
+          items:
+            type: number
+      closed:
+        type: boolean
+        description: Whether to close the subpath.
+        default: true
+    additionalProperties: false
+    required:
+    - name
+    - anchors
+- name: get_path
+  description: Read back whether a named vector path exists and its anchor count
+  source_file: scripts/get_path.py
+  execution: sync
+  read_only: true
+  destructive: false
+  idempotent: true
+  input_schema:
+    type: object
+    properties:
+      name:
+        type: string
+        description: Non-empty name of the path to read.
+    additionalProperties: false
+    required:
+    - name

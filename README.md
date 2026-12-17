@@ -139,7 +139,7 @@ The Python MCP server communicates with Photoshop through the adobepy Rust broke
 
 | What you get | Why it matters |
 |---|---|
-| **40+ typed Photoshop tools** across 8 bundled skill packages | Agents can call validated tools for document, layer, image, text, selection, filter, smart object, and script operations. |
+| **40+ typed Photoshop tools** across 10 bundled skill packages | Agents can call validated tools for document, layer, image, text, selection, filter, smart object, mask, path, and script operations. |
 | **adobepy Rust broker** | High-performance local proxy between Python SDK and UXP bridge. |
 | **Sidecar isolation** | Python MCP server runs outside Photoshop's UI thread; adobepy broker handles all host communication. |
 | **Gateway compatible** | Works with `dcc-mcp-server` sidecar for multi-DCC deployments alongside Maya, Houdini, Blender, etc. |
@@ -348,6 +348,27 @@ Smart Object operations for non-destructive editing.
 | `new_smart_object_via_copy` | Create a new Smart Object by duplicating the active layer | ❌ |
 | `edit_smart_object_contents` | Open the Smart Object for editing | ❌ |
 | `replace_smart_object_contents` | Replace Smart Object contents with an external file | ❌ |
+
+### photoshop-mask
+
+Non-destructive layer-mask operations.
+
+| Tool | Description | Read-only |
+|------|-------------|-----------|
+| `create_layer_mask` | Add a mask: reveal-all, hide-all, from selection, or flat grayscale fill (`fill` 0-255) | ❌ |
+| `get_layer_mask` | Read mask presence, type, and enabled state | ✅ |
+| `get_mask_summary` | Read mask bounds and a gray-level pixel summary for review | ✅ |
+| `set_mask_enabled` | Enable or disable the mask without deleting it | ❌ |
+| `delete_layer_mask` | Remove the mask, leaving layer pixels intact | ❌ |
+
+### photoshop-path
+
+Vector-path operations for precise, editable cutouts.
+
+| Tool | Description | Read-only |
+|------|-------------|-----------|
+| `create_path` | Create a closed vector path from three or more `[x, y]` anchors (with read-back) | ❌ |
+| `get_path` | Read whether a named path exists and its anchor count | ✅ |
 
 ### photoshop-script
 
@@ -571,6 +592,12 @@ skills/
 ├── photoshop-smart-object/
 │   ├── SKILL.md
 │   └── scripts/
+├── photoshop-mask/
+│   ├── SKILL.md
+│   └── scripts/
+├── photoshop-path/
+│   ├── SKILL.md
+│   └── scripts/
 ├── photoshop-script/
 │   ├── SKILL.md
 │   └── scripts/
@@ -726,7 +753,7 @@ Release artifacts per version:
 ### v0.2.0 — adobepy Integration ✅
 - adobepy Rust broker integration (port 47391)
 - Python SDK facade (adobe.photoshop)
-- 40+ Photoshop skills across 8 packages
+- 40+ Photoshop skills across 10 packages
 - Selection, filter, smart object, script, adjustment tools
 - UXP code convergence (removed old bridge/uxp-plugin/)
 - Configuration externalization (config.py)

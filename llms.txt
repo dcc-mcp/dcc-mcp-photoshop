@@ -72,6 +72,8 @@ create_layer / set_layer_opacity / ...
 - `photoshop-document`: inspect the active document and layers.
 - `photoshop-image`: create, save, resize, flatten, merge, and export.
 - `photoshop-layers`: create, delete, duplicate, rename, fill, show, and style layers.
+- `photoshop-mask`: create, read, toggle, summarize, and delete non-destructive layer masks.
+- `photoshop-path`: create vector paths from anchor points and read them back.
 - `photoshop-text`: create, update, and inspect text layers.
 
 ## Dependencies and distribution

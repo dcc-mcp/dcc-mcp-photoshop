@@ -117,6 +117,8 @@ Prefer skills over raw scripting:
 | `photoshop-document` | 2 | Document info, list layers |
 | `photoshop-image` | 7 | Create document, export, resize, flatten, merge |
 | `photoshop-layers` | 8 | Layer CRUD, opacity, visibility, blend mode, fill |
+| `photoshop-mask` | 5 | Non-destructive layer masks (create, read, toggle, summarize, delete) |
+| `photoshop-path` | 2 | Anchor-based vector path creation and read-back |
 | `photoshop-text` | 3 | Create, update, inspect text layers |
 
 Fall back to raw scripting only when no typed skill fits.
