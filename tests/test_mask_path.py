@@ -49,7 +49,7 @@ class TestMaskDescriptors:
     def test_make_descriptor_uses_recorded_user_mask_action(self, mask_type, mode):
         descriptor = contract.make_mask_descriptor(mask_type)
         assert descriptor["_obj"] == "make"
-        assert descriptor["new"] == {"_enum": "channel", "_value": "mask"}
+        assert descriptor["new"] == {"_class": "channel"}
         assert descriptor["at"] == {"_ref": "channel", "_enum": "channel", "_value": "mask"}
         assert descriptor["using"] == {"_enum": "userMaskEnabled", "_value": mode}
         assert "_target" not in descriptor

@@ -43,7 +43,7 @@ def make_mask_descriptor(mask_type: str) -> Dict[str, Any]:
     """Build the recorded Photoshop user-mask ``make`` descriptor.
 
     The action structure follows Photoshop's "Add layer mask" recording:
-    create a ``mask`` channel (``new``), target the mask (``at``) and set
+    create a new ``channel`` (``new``), target the mask (``at``) and set
     ``using`` to ``userMaskEnabled`` with the corresponding reveal mode.
     ``grayscale`` is not a ``userMaskEnabled`` mode and is built by
     :func:`make_grayscale_mask_descriptors` instead.
@@ -63,7 +63,7 @@ def make_mask_descriptor(mask_type: str) -> Dict[str, Any]:
         raise MaskPathError(f"invalid mask type: {mask_type!r}")
     return {
         "_obj": "make",
-        "new": {"_enum": "channel", "_value": "mask"},
+        "new": {"_class": "channel"},
         "at": {"_ref": "channel", "_enum": "channel", "_value": "mask"},
         "using": {"_enum": "userMaskEnabled", "_value": _USER_MASK_MODE[mask_type]},
     }
