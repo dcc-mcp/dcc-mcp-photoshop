@@ -167,21 +167,26 @@ _READ_MASK_SUMMARY_JS = """(async function () {
       {_obj: "get", _target: [{_ref: "layer", _id: layer.id}], _property: "hasUserMask"}
     ], {});
     if (!state.length || !state[0].hasUserMask) { return { error: "no-layer-mask" }; }
-    var channels = doc.channels || [];
-    var maskChannel = null;
-    for (var i = 0; i < channels.length; i++) {
-      if (channels[i].kind === "mask") { maskChannel = channels[i]; break; }
-    }
-    if (!maskChannel) { return { error: "mask-channel-unavailable" }; }
+    // Read the selected layer's user mask through ActionManager.  The
+    // channel/mask target resolves to the active layer's mask.  Scanning
+    // doc.channels by kind cannot work: documented ChannelType values are
+    // component/maskedAreas/selectedAreas/spot, so such a scan would wrongly
+    // report mask-channel-unavailable for every layer that has a user mask.
+    var maskTarget = [{_ref: "channel", _enum: "channel", _value: "mask"}];
     var histogram = null;
-    try { histogram = maskChannel.histogram; }
-    catch (e) { return { error: "histogram-unavailable", message: String(e) }; }
-    if (!histogram || !histogram.length) { return { error: "histogram-unavailable" }; }
     var bounds = null;
     try {
-      var b = maskChannel.bounds;
+      var props = await ps.action.batchPlay([
+        {_obj: "get", _target: maskTarget, _property: "histogram"},
+        {_obj: "get", _target: maskTarget, _property: "bounds"}
+      ], {});
+      histogram = props[0] ? props[0].histogram : null;
+      var b = props[1] ? props[1].bounds : null;
       if (b) { bounds = { top: b.top, left: b.left, bottom: b.bottom, right: b.right }; }
-    } catch (e) { bounds = null; }
+    } catch (e) {
+      return { error: "histogram-unavailable", message: String(e) };
+    }
+    if (!histogram || !histogram.length) { return { error: "histogram-unavailable" }; }
     return { bounds: bounds, samples: Array.prototype.slice.call(histogram), source: "histogram" };
   }, { commandName: "Read mask summary" });
   return result;

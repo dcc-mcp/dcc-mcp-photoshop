@@ -118,7 +118,10 @@ class TestPathJsBuilders:
             assert "hasUserMask" in js
             assert "executeAsModal" in js
         summary_js = contract.build_read_mask_summary_js()
-        assert "maskChannel.histogram" in summary_js
+        assert 'kind === "mask"' not in summary_js
+        assert '_value: "mask"' in summary_js
+        assert '_property: "histogram"' in summary_js
+        assert "maskChannel" not in summary_js
         assert "getHistogram" not in summary_js
         assert "b.top" in summary_js and "b.left" in summary_js
         assert "b[0]" not in summary_js
