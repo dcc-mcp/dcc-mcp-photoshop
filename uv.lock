@@ -173,12 +173,12 @@ provides-extras = ["dev"]
 
 [[package]]
 name = "dcc-mcp-server"
-version = "0.19.17"
+version = "0.22.2"
 source = { registry = "https://pypi.org/simple" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/4a/66/3ee8d34a2f2e0b0f1b8ad06d1830ab39f42385df08ad5106262177f3d557/dcc_mcp_server-0.19.17-py3-none-macosx_10_12_universal2.macosx_10_12_x86_64.macosx_11_0_arm64.whl", hash = "sha256:2518dc9536d6d1243c11f974abf8a9c9bfc0a21d8798ee1c850908d5fd0bc54e", size = 33215462, upload-time = "2026-07-08T10:44:23.725Z" },
-    { url = "https://files.pythonhosted.org/packages/80/cf/39ea0e11889dce7a9896b6980f390d58f3350a3d7d8cb0e010a17c5550e9/dcc_mcp_server-0.19.17-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:ecb36c8ab23b8d88ca477a5a0420720140e14933ab52deaba412a54e62be299c", size = 17197102, upload-time = "2026-07-08T10:44:27.834Z" },
-    { url = "https://files.pythonhosted.org/packages/a1/1d/ea2eed285be0569ff0b5daafce561e00263e5f4a1d45226407c7c3230c5e/dcc_mcp_server-0.19.17-py3-none-win_amd64.whl", hash = "sha256:42647b8727b35420976eec2dc294653500bfdc702e3ac4f4738cc43911eb7b82", size = 16002451, upload-time = "2026-07-08T10:44:31.929Z" },
+    { url = "https://files.pythonhosted.org/packages/e9/fb/ed5af32329b6b6c5269925e15dec8342009d8991eac1072e71da0edf0d61/dcc_mcp_server-0.22.2-py3-none-macosx_10_12_universal2.macosx_10_12_x86_64.macosx_11_0_arm64.whl", hash = "sha256:d4bd03e2303a266679fb08fa141854ee59fc0a3745eca5c64379444f0368c116", size = 41790904, upload-time = "2026-11-28T14:32:16.146Z" },
+    { url = "https://files.pythonhosted.org/packages/51/37/0458540ab848f7fc146f1433f124b20c30373b48ddaaccdd82a4c7317e7a/dcc_mcp_server-0.22.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:81a1e5dbd21a63b244d342be9d42b7e3edff9b254e944578f19715c2d2528a67", size = 20976205, upload-time = "2026-11-28T14:32:21.001Z" },
+    { url = "https://files.pythonhosted.org/packages/1c/8e/4a77476c6ee781778510d098aa1168429347ef4a55442a6ddc12e9c9e96c/dcc_mcp_server-0.22.2-py3-none-win_amd64.whl", hash = "sha256:b68c88153da790803b1fd02202643f1c07d4f585b5344876c149898b7f781076", size = 20727598, upload-time = "2026-11-28T14:32:24.264Z" },
 ]
 
 [[package]]
