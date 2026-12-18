@@ -29,8 +29,23 @@ from dcc_mcp_photoshop.install_contract import (
 )
 from dcc_mcp_photoshop.install_io import commit_bridge
 from dcc_mcp_photoshop.install_lifecycle import run_install_lifecycle
-from dcc_mcp_photoshop.install_verification import probe_target_import, verify_photoshop_rpc
+from dcc_mcp_photoshop.install_verification import (
+    _venv_safe_python_path,
+    probe_target_import,
+    verify_photoshop_rpc,
+)
 from dcc_mcp_photoshop.server import StartupState
+
+
+def _lexical_python_executable() -> str:
+    """Return the interpreter path the way the installer normalizes it.
+
+    Fixtures that feed or assert against the installer must use the same helper
+    as production so a venv symlink keeps its site-packages and a ``..`` after
+    a symlinked directory resolves like the OS. ``Path.resolve()`` follows the
+    link to the base interpreter and canonicalizes case on Windows.
+    """
+    return str(_venv_safe_python_path(sys.executable))
 
 
 def _canonical_install_validator() -> Draft202012Validator:
@@ -302,7 +317,7 @@ def test_public_cli_exposes_a_secret_safe_cross_platform_install_plan(tmp_path: 
     assert report["exit_code"] == 10
     assert report["verify"]["failure_stage"] == "preflight"
     assert "product provenance" in report["verify"]["failure_reason"]
-    assert report["plan"]["python"]["executable"] == str(Path(sys.executable).resolve())
+    assert report["plan"]["python"]["executable"] == _lexical_python_executable()
     assert secret not in result.stdout
     assert not (state_dir / "receipts" / "photoshop.json").exists()
 
@@ -580,7 +595,7 @@ def test_target_import_rejects_core_versions_outside_the_declared_specifier(monk
         install_verification,
         "_probe_target_import_payload",
         lambda *_: {
-            "python_executable": str(Path(sys.executable).resolve()),
+            "python_executable": _lexical_python_executable(),
             "modules": {
                 "adapter": {
                     "distribution": "dcc-mcp-photoshop",
@@ -717,7 +732,7 @@ def test_runtime_identity_rejects_an_unbounded_target(monkeypatch) -> None:
         python_executable=sys.executable,
         python_probe=lambda *_: {
             "ok": True,
-            "python_executable": str(Path(sys.executable).resolve()),
+            "python_executable": _lexical_python_executable(),
             "modules": {
                 key: {"distribution": distribution, "version": "1.0", "module_path": __file__, "owned": True}
                 for key, distribution in {
@@ -786,7 +801,7 @@ def test_target_import_rejects_a_core_schema_that_drifted_from_its_measured_revi
         install_verification,
         "_probe_target_import_payload",
         lambda *_: {
-            "python_executable": str(Path(sys.executable).resolve()),
+            "python_executable": _lexical_python_executable(),
             "modules": {
                 "adapter": {
                     "distribution": "dcc-mcp-photoshop",
@@ -826,7 +841,7 @@ def test_target_import_accepts_an_unmeasured_core_release_without_a_pinned_diges
         install_verification,
         "_probe_target_import_payload",
         lambda *_: {
-            "python_executable": str(Path(sys.executable).resolve()),
+            "python_executable": _lexical_python_executable(),
             "modules": {
                 "adapter": {
                     "distribution": "dcc-mcp-photoshop",
@@ -894,7 +909,7 @@ def test_verify_binds_exact_photoshop_uxp_process_and_module_identity(tmp_path: 
             "adobepy": "adobepy",
         }.items()
     }
-    selected_python = str(Path(sys.executable).resolve())
+    selected_python = _lexical_python_executable()
     python_identity = {"ok": True, "python_executable": selected_python, "modules": modules}
     connected_at = 1_777_000_000_000
     broker_identity = {
@@ -2133,7 +2148,7 @@ def test_upgrade_reuses_receipt_host_and_python_when_overrides_are_omitted(tmp_p
     report = json.loads(capsys.readouterr().out)
     _canonical_install_validator().validate(report)
     assert report["plan"]["host"]["executable"] == str(host)
-    assert report["plan"]["python"]["executable"] == str(Path(sys.executable).resolve())
+    assert report["plan"]["python"]["executable"] == _lexical_python_executable()
 
 
 def test_preflight_missing_token_returns_an_honest_context_preserving_blocker(
@@ -2172,7 +2187,7 @@ def test_preflight_missing_token_returns_an_honest_context_preserving_blocker(
         "--dcc-path",
         str(host.resolve()),
         "--python",
-        str(Path(sys.executable).resolve()),
+        _lexical_python_executable(),
         "--dry-run",
     ]
 
