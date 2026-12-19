@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.49](https://github.com/dcc-mcp/dcc-mcp-photoshop/compare/v0.1.48...v0.1.49) (2026-12-18)
+
+
+### Bug Fixes
+
+* raise Photoshop Core dependency baseline to 0.22.2 ([#162](https://github.com/dcc-mcp/dcc-mcp-photoshop/issues/162)) ([2cba0b5](https://github.com/dcc-mcp/dcc-mcp-photoshop/commit/2cba0b5aef6d92160ff775b488403b0d6b2ac6b3))
+
 ## [0.1.48](https://github.com/dcc-mcp/dcc-mcp-photoshop/compare/v0.1.47...v0.1.48) (2026-12-17)
 
 
