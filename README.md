@@ -9,18 +9,6 @@
 
 <!-- dcc-mcp-coverage-pointer:start -->
 <!-- Generated from dcc-mcp-catalog.yml by scripts/generate_adapter_pointer.py in dcc-mcp/dcc-mcp-core. Do not edit by hand. -->
-
-## Why Use It
-
-| What you get | Why it matters |
-|---|---|
-| **40+ typed Photoshop tools** across 10 bundled skill packages | Agents can call validated tools for document, layer, image, text, selection, filter, smart object, mask, path, and script operations. |
-| **adobepy Rust broker** | High-performance local proxy between Python SDK and UXP bridge. |
-| **Sidecar isolation** | Python MCP server runs outside Photoshop's UI thread; adobepy broker handles all host communication. |
-| **Gateway compatible** | Works with `dcc-mcp-server` sidecar for multi-DCC deployments alongside Maya, Houdini, Blender, etc. |
-| **Multi-channel distribution** | Available as a PyPI package or standalone adapter binary; the host bridge ships with adobepy. |
-| **Canonical lifecycle** | One cross-platform CLI owns plan, staged install, receipt, repair, rollback, verify, and uninstall. |
-
 ## Part of the DCC Buddy host matrix
 
 **dcc-mcp-photoshop** — Core Photoshop adapter for DCC Buddy — Python bridge for a
@@ -38,6 +26,17 @@ This block is generated from the catalog entry in
 [`dcc-mcp-catalog.yml`](https://github.com/dcc-mcp/dcc-mcp-core/blob/main/dcc-mcp-catalog.yml).
 Re-run the generator after changing the catalog.
 <!-- dcc-mcp-coverage-pointer:end -->
+
+## Why Use It
+
+| What you get | Why it matters |
+|---|---|
+| **40+ typed Photoshop tools** across 10 bundled skill packages | Agents can call validated tools for document, layer, image, text, selection, filter, smart object, mask, path, and script operations. |
+| **adobepy Rust broker** | High-performance local proxy between Python SDK and UXP bridge. |
+| **Sidecar isolation** | Python MCP server runs outside Photoshop's UI thread; adobepy broker handles all host communication. |
+| **Gateway compatible** | Works with `dcc-mcp-server` sidecar for multi-DCC deployments alongside Maya, Houdini, Blender, etc. |
+| **Multi-channel distribution** | Available as a PyPI package or standalone adapter binary; the host bridge ships with adobepy. |
+| **Canonical lifecycle** | One cross-platform CLI owns plan, staged install, receipt, repair, rollback, verify, and uninstall. |
 
 ## Install and enable with the official CLI
 
