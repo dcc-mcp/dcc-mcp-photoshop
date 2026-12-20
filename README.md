@@ -27,6 +27,17 @@ This block is generated from the catalog entry in
 Re-run the generator after changing the catalog.
 <!-- dcc-mcp-coverage-pointer:end -->
 
+## Why Use It
+
+| What you get | Why it matters |
+|---|---|
+| **40+ typed Photoshop tools** across 10 bundled skill packages | Agents can call validated tools for document, layer, image, text, selection, filter, smart object, mask, path, and script operations. |
+| **adobepy Rust broker** | High-performance local proxy between Python SDK and UXP bridge. |
+| **Sidecar isolation** | Python MCP server runs outside Photoshop's UI thread; adobepy broker handles all host communication. |
+| **Gateway compatible** | Works with `dcc-mcp-server` sidecar for multi-DCC deployments alongside Maya, Houdini, Blender, etc. |
+| **Multi-channel distribution** | Available as a PyPI package or standalone adapter binary; the host bridge ships with adobepy. |
+| **Canonical lifecycle** | One cross-platform CLI owns plan, staged install, receipt, repair, rollback, verify, and uninstall. |
+
 ## Install and enable with the official CLI
 
 The standard way to install and enable this adapter is the `dccmcp` CLI from
@@ -134,17 +145,6 @@ The Python MCP server communicates with Photoshop through the adobepy Rust broke
 [![MCP](https://img.shields.io/badge/MCP-Streamable%20HTTP-6f42c1)](https://modelcontextprotocol.io/)
 [![dcc-mcp-core](https://img.shields.io/badge/dcc--mcp--core-%3E%3D0.22.2-blue)](https://github.com/dcc-mcp/dcc-mcp-core)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-
-## Why Use It
-
-| What you get | Why it matters |
-|---|---|
-| **40+ typed Photoshop tools** across 10 bundled skill packages | Agents can call validated tools for document, layer, image, text, selection, filter, smart object, mask, path, and script operations. |
-| **adobepy Rust broker** | High-performance local proxy between Python SDK and UXP bridge. |
-| **Sidecar isolation** | Python MCP server runs outside Photoshop's UI thread; adobepy broker handles all host communication. |
-| **Gateway compatible** | Works with `dcc-mcp-server` sidecar for multi-DCC deployments alongside Maya, Houdini, Blender, etc. |
-| **Multi-channel distribution** | Available as a PyPI package or standalone adapter binary; the host bridge ships with adobepy. |
-| **Canonical lifecycle** | One cross-platform CLI owns plan, staged install, receipt, repair, rollback, verify, and uninstall. |
 
 ## Quick Start
 
@@ -745,12 +745,12 @@ Release artifacts per version:
 
 ## Roadmap
 
-### v0.1.0 — Foundation ✅
+### Phase 1 — Foundation (shipped on `0.1.x`) ✅
 - Package structure and API design
 - PhotoshopBridge WebSocket client scaffold
 - Skill authoring helpers
 
-### v0.2.0 — adobepy Integration ✅
+### Phase 2 — adobepy Integration (shipped on `0.1.x`) ✅
 - adobepy Rust broker integration (port 47391)
 - Python SDK facade (adobe.photoshop)
 - 40+ Photoshop skills across 10 packages
@@ -758,13 +758,13 @@ Release artifacts per version:
 - UXP code convergence (removed old bridge/uxp-plugin/)
 - Configuration externalization (config.py)
 
-### v0.3.0 — Skills & Polish (next)
+### Next — Skills & Polish
 - Color adjustments (levels, curves, hue/saturation)
 - Layer styles and effects
 - Batch processing workflows
 - Performance optimizations
 
-### v1.0.0 — Production Ready
+### Target — v1.0.0 Production Hardening
 - Photoshop 2025+ UXP API compatibility
 - Authentication and security hardening
 - E2E test coverage
