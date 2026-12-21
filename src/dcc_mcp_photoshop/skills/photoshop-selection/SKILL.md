@@ -17,6 +17,11 @@ metadata:
     - adobe
     search-hint: select all, deselect, inverse, rectangle, ellipse, expand, contract, feather, save selection, photoshop
     tools: tools.yaml
+    recall-context:
+      app_type: photoshop
+      domain: modeling
+      workflow_stage: authoring
+      task_category: mutate
 ---
 # photoshop-selection
 

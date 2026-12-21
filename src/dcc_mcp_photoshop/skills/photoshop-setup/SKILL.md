@@ -22,6 +22,11 @@ metadata:
     - adobe
     search-hint: install setup configure bridge uxp plugin server verify photoshop mcp
     tools: tools.yaml
+    recall-context:
+      app_type: photoshop
+      domain: diagnostics
+      workflow_stage: bootstrap
+      task_category: verify
 ---
 # photoshop-setup
 

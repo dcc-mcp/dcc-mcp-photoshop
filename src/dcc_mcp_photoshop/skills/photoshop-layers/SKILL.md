@@ -20,6 +20,11 @@ metadata:
     - adobe
     search-hint: layer create delete rename duplicate opacity blend mode fill group
     tools: tools.yaml
+    recall-context:
+      app_type: photoshop
+      domain: modeling
+      workflow_stage: authoring
+      task_category: mutate
 ---
 # photoshop-layers
 

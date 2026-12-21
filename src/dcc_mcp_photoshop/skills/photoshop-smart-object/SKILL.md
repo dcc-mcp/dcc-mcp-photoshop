@@ -17,6 +17,11 @@ metadata:
     - adobe
     search-hint: convert to smart object, new via copy, edit contents, replace contents, photoshop
     tools: tools.yaml
+    recall-context:
+      app_type: photoshop
+      domain: interchange
+      workflow_stage: authoring
+      task_category: mutate
 ---
 # photoshop-smart-object
 

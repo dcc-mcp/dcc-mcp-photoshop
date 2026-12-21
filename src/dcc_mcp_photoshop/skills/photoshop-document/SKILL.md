@@ -17,6 +17,11 @@ metadata:
     - adobe
     search-hint: open file, document info, list documents, list layers, close document, photoshop
     tools: tools.yaml
+    recall-context:
+      app_type: photoshop
+      domain: io
+      workflow_stage: scene
+      task_category: query
 ---
 # photoshop-document
 

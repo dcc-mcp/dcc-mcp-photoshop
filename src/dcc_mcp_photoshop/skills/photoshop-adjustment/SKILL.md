@@ -20,6 +20,11 @@ metadata:
     - adobe
     search-hint: batch play, channels, add channel, remove channel, color lookup, cube, 3d lut, action descriptor, photoshop
     tools: tools.yaml
+    recall-context:
+      app_type: photoshop
+      domain: media
+      workflow_stage: authoring
+      task_category: mutate
 ---
 # photoshop-adjustment
 
