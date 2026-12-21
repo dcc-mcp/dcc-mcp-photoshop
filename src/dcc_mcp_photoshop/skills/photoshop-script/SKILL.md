@@ -16,6 +16,11 @@ metadata:
     - batchplay
     search-hint: execute Photoshop action, action set, batch play, photoshop
     tools: tools.yaml
+    recall-context:
+      app_type: photoshop
+      domain: workflow
+      workflow_stage: pipeline
+      task_category: automate
 ---
 # photoshop-script
 

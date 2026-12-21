@@ -17,6 +17,11 @@ metadata:
     - adobe
     search-hint: layer mask, reveal selection, hide all, mask from selection, grayscale mask, enable disable mask, delete mask, photoshop
     tools: tools.yaml
+    recall-context:
+      app_type: photoshop
+      domain: modeling
+      workflow_stage: authoring
+      task_category: mutate
 ---
 # photoshop-mask
 

@@ -18,6 +18,11 @@ metadata:
     - adobe
     search-hint: gaussian blur, high pass, sharpen, smart blur, apply filter, photoshop
     tools: tools.yaml
+    recall-context:
+      app_type: photoshop
+      domain: media
+      workflow_stage: authoring
+      task_category: mutate
 ---
 # photoshop-filter
 

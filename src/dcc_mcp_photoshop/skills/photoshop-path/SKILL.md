@@ -17,6 +17,11 @@ metadata:
     - adobe
     search-hint: vector path, pen tool, anchor points, create path, path points, clipping path, photoshop
     tools: tools.yaml
+    recall-context:
+      app_type: photoshop
+      domain: modeling
+      workflow_stage: authoring
+      task_category: mutate
 ---
 # photoshop-path
 

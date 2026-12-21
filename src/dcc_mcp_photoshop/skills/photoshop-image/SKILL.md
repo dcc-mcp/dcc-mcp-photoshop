@@ -20,6 +20,11 @@ metadata:
     - adobe
     search-hint: create document new canvas export png jpg resize flatten merge photoshop
     tools: tools.yaml
+    recall-context:
+      app_type: photoshop
+      domain: io
+      workflow_stage: authoring
+      task_category: export
 ---
 # photoshop-image
 

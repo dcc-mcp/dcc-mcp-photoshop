@@ -18,6 +18,11 @@ metadata:
     - adobe
     search-hint: text layer create font size color bold italic photoshop
     tools: tools.yaml
+    recall-context:
+      app_type: photoshop
+      domain: modeling
+      workflow_stage: authoring
+      task_category: mutate
 ---
 # photoshop-text
 
