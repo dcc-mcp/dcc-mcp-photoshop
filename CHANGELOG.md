@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.1.50](https://github.com/dcc-mcp/dcc-mcp-photoshop/compare/v0.1.49...v0.1.50) (2026-12-21)
+
+
+### Bug Fixes
+
+* **docs:** preserve generated coverage-pointer and quickstart marker blocks ([6cb1878](https://github.com/dcc-mcp/dcc-mcp-photoshop/commit/6cb18788b04efd8de33e5b4db3012b73b84db259))
+* **skills:** declare RecallContext metadata on all shipped SKILL.md ([c22eec8](https://github.com/dcc-mcp/dcc-mcp-photoshop/commit/c22eec89ef3baaed2dccaf7c779979a146c4678f))
+* **skills:** declare RecallContext metadata on all shipped SKILL.md ([4f15c40](https://github.com/dcc-mcp/dcc-mcp-photoshop/commit/4f15c409458d209e02bcdb08fbea3fe1f06c878d))
+
+
+### Documentation
+
+* **readme:** move Why Use It up front and align Roadmap phases with 0.1.x ([9177c7e](https://github.com/dcc-mcp/dcc-mcp-photoshop/commit/9177c7e5a663844827502809fb26f72d5ab98c3e))
+* **readme:** move Why Use It up front and align Roadmap phases with 0.1.x ([764cdb5](https://github.com/dcc-mcp/dcc-mcp-photoshop/commit/764cdb5b2e7328aeaaec70d655a182a39a4d69f3))
+
 ## [0.1.49](https://github.com/dcc-mcp/dcc-mcp-photoshop/compare/v0.1.48...v0.1.49) (2026-12-18)
 
 
