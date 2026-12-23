@@ -43,11 +43,13 @@ jobs:
       # The action's `version` input defaults to `latest` and ignores the action
       # ref, so the vx binary has to be pinned explicitly. An unpinned run resolves
       # through a cache key that can restore an older vx, and older vx rejects the
-      # lock format written by current vx.
+      # lock format written by current vx. The v0.9.38 installer is the earliest
+      # pinned release whose bundled install scripts fetch vx from vx-org/vx
+      # (earlier tags still point at the redirected loonghao/vx repo).
       - name: Setup vx
-        uses: loonghao/vx@v0.9.33
+        uses: vx-org/vx@v0.9.38
         with:
-          version: 0.9.33
+          version: 0.9.38
           # The action restores its cache under a shared prefix, so a cache entry
           # written by an older vx can satisfy the restore even with the version
           # pinned. install.sh skips the download when a vx binary is present, so
