@@ -157,7 +157,7 @@ jobs:
           - os: ubuntu-latest
             artifact: dcc-mcp-photoshop-linux
             binary_name: dcc-mcp-photoshop
-          - os: macos-latest
+          - os: macos-15
             artifact: dcc-mcp-photoshop-macos
             binary_name: dcc-mcp-photoshop
     steps:
