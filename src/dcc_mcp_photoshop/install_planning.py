@@ -49,6 +49,21 @@ from dcc_mcp_photoshop.install_io import (
 from dcc_mcp_photoshop.install_verification import TARGET_IMPORT_PROBE_TIMEOUT, probe_target_import
 
 
+def _venv_safe_python_path(value: str | Path) -> Path:
+    """Return an absolute interpreter path that matches filesystem resolution.
+
+    ``Path.resolve()`` follows the ``python`` symlink inside a virtual
+    environment (created by ``uv venv`` or a standard POSIX venv) to the base
+    interpreter and drops access to that venv's site-packages. Instead, resolve
+    only the parent directory so a ``..`` after a symlinked directory selects
+    the same interpreter the OS would execute, and keep the final ``python``
+    component lexical so the venv link is preserved.
+    """
+    absolute = Path(os.path.expanduser(str(value)))
+    parent = Path(os.path.realpath(str(absolute.parent)))
+    return parent / absolute.name
+
+
 def _host_supported(version: str | None) -> bool:
     if not version:
         return False
@@ -385,16 +400,16 @@ def build_install_report(
     )
     detected_host_version = host_identity.get("version") if host_identity else None
     if python:
-        interpreter = Path(python).expanduser()
+        interpreter = _venv_safe_python_path(python)
         python_source = "flag"
     elif os.environ.get("DCC_MCP_INSTALL_PYTHON"):
-        interpreter = Path(os.environ["DCC_MCP_INSTALL_PYTHON"]).expanduser()
+        interpreter = _venv_safe_python_path(os.environ["DCC_MCP_INSTALL_PYTHON"])
         python_source = "environment"
     elif verb == "upgrade" and receipt:
-        interpreter = Path(receipt_python.get("executable", sys.executable)).expanduser()
+        interpreter = _venv_safe_python_path(receipt_python.get("executable", sys.executable))
         python_source = "receipt"
     else:
-        interpreter = Path(sys.executable)
+        interpreter = _venv_safe_python_path(sys.executable)
         python_source = "current_process"
     python_version = _python_version(interpreter) if interpreter.is_file() else None
     process_core_version = package_version("dcc-mcp-core")
@@ -503,7 +518,7 @@ def build_install_report(
             "action": "upgrade" if verb == "upgrade" else "repair" if installed_state != "fresh" else "install",
             "host": host_plan,
             "python": {
-                "executable": str(interpreter.resolve()) if interpreter.is_file() else str(interpreter),
+                "executable": str(_venv_safe_python_path(interpreter)),
                 "version": python_version,
                 "resolution_source": python_source,
                 "modules": target_import.get("modules", {}),
@@ -549,7 +564,7 @@ def build_install_report(
             "--dcc-path",
             str(host.resolve()),
             "--python",
-            str(interpreter.resolve()),
+            str(_venv_safe_python_path(interpreter)),
         ]
         if dry_run:
             continuation.append("--dry-run")
