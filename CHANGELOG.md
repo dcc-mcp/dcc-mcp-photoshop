@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.51](https://github.com/dcc-mcp/dcc-mcp-photoshop/compare/v0.1.50...v0.1.51) (2026-12-26)
+
+
+### Features
+
+* add typed image adjustment and layer transform tools ([#180](https://github.com/dcc-mcp/dcc-mcp-photoshop/issues/180)) ([12872e0](https://github.com/dcc-mcp/dcc-mcp-photoshop/commit/12872e05786d028c7e2460477b04ba4adeaf9979))
+
+
+### Documentation
+
+* refresh the generated DCC Buddy host matrix pointer ([#178](https://github.com/dcc-mcp/dcc-mcp-photoshop/issues/178)) ([54c3274](https://github.com/dcc-mcp/dcc-mcp-photoshop/commit/54c32743a014bbe82293d9478fc263fa76df4999))
+
 ## [0.1.50](https://github.com/dcc-mcp/dcc-mcp-photoshop/compare/v0.1.49...v0.1.50) (2026-12-21)
 
 
