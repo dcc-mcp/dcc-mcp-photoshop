@@ -465,3 +465,107 @@ class TestTransformLayerSkill:
         assert result["success"] is False
         assert result["context"]["error_code"] == adj.ERR_INVALID_PARAMETER
         assert _mutation_calls(app) == []
+
+
+# ---------------------------------------------------------------------------
+# Review regression tests — read-back resilience, adobepy diagnostics, dedup
+# ---------------------------------------------------------------------------
+
+
+class TestReviewRegressions:
+    def test_after_layer_readback_error_preserves_success_and_unknown_presence(self, monkeypatch):
+        from adobe.dcc_mcp import BrokerConnectionError
+
+        mod = _load(_ADJ_SCRIPTS, "invert.py")
+        bounds = {"left": 0, "top": 0, "right": 100, "bottom": 100}
+        layer = _make_layer("Photo", layer_id=12)
+
+        class _FlakyDoc:
+            def __init__(self):
+                self._reads = 0
+
+            @property
+            def layers(self):
+                self._reads += 1
+                if self._reads > 1:
+                    raise BrokerConnectionError("broker dropped after commit")
+                return [layer]
+
+        app = _make_app(layers=[layer], bounds_seq=[bounds, bounds])
+        app.activeDocument = _FlakyDoc()
+        app.activeLayer = layer
+        monkeypatch.setattr(mod, "Photoshop", lambda: app)
+
+        result = mod.invert(layer_name="Photo", verify=True)
+
+        assert result["success"] is True
+        ctx = result["context"]
+        assert ctx["after_layer"] is None
+        assert ctx["verification"]["layer_present"] is None
+        assert len(_mutation_calls(app)) == 1
+
+    def test_duplicate_layer_names_readback_matches_active_layer_id(self, monkeypatch):
+        mod = _load(_ADJ_SCRIPTS, "adjust_brightness_contrast.py")
+        first = _make_layer("Photo", layer_id=10, opacity=30.0)
+        active = _make_layer("Photo", layer_id=20, opacity=85.0)
+        bounds = {"left": 0, "top": 0, "right": 100, "bottom": 100}
+        app = _make_app(layers=[first, active], active_layer=active, bounds_seq=[bounds, bounds])
+        monkeypatch.setattr(mod, "Photoshop", lambda: app)
+
+        result = mod.adjust_brightness_contrast(brightness=15, contrast=5, layer_name=None, verify=True)
+
+        assert result["success"] is True
+        ctx = result["context"]
+        assert ctx["layer_id"] == 20
+        assert ctx["after_layer"]["id"] == 20
+        assert ctx["after_layer"]["opacity"] == 85.0
+        assert ctx["verification"]["layer_present"] is True
+
+    def test_duplicate_layer_names_missing_id_does_not_fallback_to_other_layer(self):
+        other = _make_layer("Photo", layer_id=10)
+        app = _make_app(layers=[other])
+        assert adj._find_layer_by_id_or_name(app, "Photo", layer_id=20) is None
+        assert adj._find_layer_by_id_or_name(app, "Photo", layer_id=None) is other
+
+    @pytest.mark.parametrize(
+        ("directory", "script", "kwargs"),
+        [
+            (_ADJ_SCRIPTS, "adjust_brightness_contrast.py", {"brightness": 10}),
+            (_ADJ_SCRIPTS, "adjust_hue_saturation.py", {"hue": 15}),
+            (_ADJ_SCRIPTS, "auto_levels.py", {}),
+            (_ADJ_SCRIPTS, "invert.py", {}),
+            (_LAYER_SCRIPTS, "transform_layer.py", {"name": "Photo", "dx": 10}),
+        ],
+    )
+    def test_resolve_target_layer_adobepy_error_preserves_diagnostics(self, monkeypatch, directory, script, kwargs):
+        from adobe.dcc_mcp import BrokerConnectionError
+
+        mod = _load(directory, script)
+        app = _make_app()
+        monkeypatch.setattr(mod, "Photoshop", lambda: app)
+
+        def _raise(*args, **kwargs):
+            raise BrokerConnectionError("cannot reach host broker")
+
+        monkeypatch.setattr(adj, "resolve_target_layer", _raise)
+
+        result = mod.main(**kwargs)
+
+        assert result["success"] is False
+        ctx = result["context"]
+        assert ctx["adobepy"]["error_type"] == "BrokerConnectionError"
+        assert ctx["adobepy"]["retryable"] is True
+        assert "error_code" in ctx["adobepy"]
+        assert ctx.get("possible_solutions")
+
+    def test_sample_bounds_colors_clamps_to_document_size(self):
+        bounds = {"left": -50.0, "top": -20.0, "right": 150.0, "bottom": 120.0}
+        app = _make_app(color_seq=[[[10, 20, 30]] * 9])
+        app.activeDocument.width = 100
+        app.activeDocument.height = 80
+
+        sampled = adj._sample_bounds_colors(app, bounds)
+
+        assert sampled is not None
+        points, _ = sampled
+        assert all(0.0 <= x <= 99.0 and 0.0 <= y <= 79.0 for x, y in points)

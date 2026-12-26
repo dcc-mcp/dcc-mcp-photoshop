@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from typing import Optional
 
-from adobe.dcc_mcp import action_result, adobe_error
 from adobe.photoshop import Photoshop
 from dcc_mcp_core.skill import skill_entry
 
@@ -29,17 +28,15 @@ def auto_levels(
     Returns:
         dict: ActionResultModel with layer snapshot and verification.
     """
-    app = Photoshop()
-    try:
-        layer = adj.resolve_target_layer(app, layer_name, require_pixel=True, lock_check="pixels")
-    except adj.AdjustmentError as exc:
-        title, msg, ctx = adj.format_error_response(exc, "Cannot apply auto levels")
-        return adobe_error(title, msg, **ctx)
-
     descriptor = adj.build_auto_levels_descriptor()
-    return action_result(
-        f"Applied auto levels on '{layer.name}'",
-        lambda: adj.apply_pixel_adjustment(
+    return adj.run_adobe_layer_operation(
+        Photoshop,
+        layer_name=layer_name,
+        require_pixel=True,
+        lock_check="pixels",
+        resolve_error_title="Cannot apply auto levels",
+        build_message=lambda name: f"Applied auto levels on '{name}'",
+        execute=lambda app, layer: adj.apply_pixel_adjustment(
             app,
             layer,
             descriptor,

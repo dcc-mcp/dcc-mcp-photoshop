@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from adobe.dcc_mcp import action_result, adobe_error
+from adobe.dcc_mcp import adobe_error
 from adobe.photoshop import Photoshop
 from dcc_mcp_core.skill import skill_entry
 
@@ -55,16 +55,14 @@ def transform_layer(
         title, msg, ctx = adj.format_error_response(exc, "Invalid transform parameters")
         return adobe_error(title, msg, **ctx)
 
-    app = Photoshop()
-    try:
-        layer = adj.resolve_target_layer(app, name, require_pixel=False, lock_check="position")
-    except adj.AdjustmentError as exc:
-        title, msg, ctx = adj.format_error_response(exc, "Cannot transform layer")
-        return adobe_error(title, msg, **ctx)
-
-    return action_result(
-        f"Transformed layer '{layer.name}'",
-        lambda: adj.apply_layer_transform(
+    return adj.run_adobe_layer_operation(
+        Photoshop,
+        layer_name=name,
+        require_pixel=False,
+        lock_check="position",
+        resolve_error_title="Cannot transform layer",
+        build_message=lambda layer_name: f"Transformed layer '{layer_name}'",
+        execute=lambda app, layer: adj.apply_layer_transform(
             app,
             layer,
             params,

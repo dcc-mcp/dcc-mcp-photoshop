@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Optional
 
-from adobe.dcc_mcp import action_result, adobe_error
+from adobe.dcc_mcp import adobe_error
 from adobe.photoshop import Photoshop
 from dcc_mcp_core.skill import skill_entry
 
@@ -41,17 +41,15 @@ def adjust_brightness_contrast(
         title, msg, ctx = adj.format_error_response(exc, "Invalid brightness/contrast parameters")
         return adobe_error(title, msg, **ctx)
 
-    app = Photoshop()
-    try:
-        layer = adj.resolve_target_layer(app, layer_name, require_pixel=True, lock_check="pixels")
-    except adj.AdjustmentError as exc:
-        title, msg, ctx = adj.format_error_response(exc, "Cannot adjust brightness/contrast")
-        return adobe_error(title, msg, **ctx)
-
     descriptor = adj.build_brightness_contrast_descriptor(b, c, use_legacy=legacy)
-    return action_result(
-        f"Adjusted brightness ({b}) and contrast ({c}) on '{layer.name}'",
-        lambda: adj.apply_pixel_adjustment(
+    return adj.run_adobe_layer_operation(
+        Photoshop,
+        layer_name=layer_name,
+        require_pixel=True,
+        lock_check="pixels",
+        resolve_error_title="Cannot adjust brightness/contrast",
+        build_message=lambda name: f"Adjusted brightness ({b}) and contrast ({c}) on '{name}'",
+        execute=lambda app, layer: adj.apply_pixel_adjustment(
             app,
             layer,
             descriptor,

@@ -15,14 +15,18 @@ and is tracked separately from offline unit tests.
 from __future__ import annotations
 
 import math
-from typing import Any, Dict, List, Mapping, Optional, Tuple, Union
+from typing import Any, Callable, Dict, List, Mapping, Optional, Tuple, Union
+
+from adobe.dcc_mcp import AdobePythonError, adobe_error, adobe_exception, adobe_success
 
 from dcc_mcp_photoshop._layer_effect import (
     DEFAULT_PER_AXIS,
     EffectProbeUnavailable,
     channel_delta,
+    document_size,
     find_layer,
     grid_points,
+    iter_layers,
     read_composite_colors,
 )
 
@@ -504,6 +508,30 @@ def resolve_target_layer(
     return layer
 
 
+def _safe_document_size(app: Any) -> Optional[Tuple[float, float]]:
+    try:
+        return document_size(app)
+    except Exception:  # noqa: BLE001 - optional canvas clamp must not abort sampling
+        return None
+
+
+def _find_layer_by_id_or_name(
+    app: Any,
+    layer_name: str,
+    layer_id: Optional[Union[int, str]] = None,
+) -> Optional[Any]:
+    """Locate a layer by stable ``id`` when known, falling back to ``name`` only if ``id`` is absent."""
+    if layer_id is None:
+        return find_layer(app, layer_name)
+    document = getattr(app, "activeDocument", None)
+    if document is None:
+        return None
+    for candidate in iter_layers(getattr(document, "layers", None)):
+        if getattr(candidate, "id", None) == layer_id:
+            return candidate
+    return None
+
+
 def _sample_bounds_colors(
     app: Any,
     bounds: Optional[Dict[str, float]],
@@ -514,7 +542,7 @@ def _sample_bounds_colors(
     if bounds["right"] <= bounds["left"] or bounds["bottom"] <= bounds["top"]:
         return None
     try:
-        points = grid_points(bounds, per_axis=per_axis)
+        points = grid_points(bounds, per_axis=per_axis, limit=_safe_document_size(app))
         colors = read_composite_colors(app, points)
     except (ValueError, EffectProbeUnavailable):
         return None
@@ -574,9 +602,20 @@ def apply_pixel_adjustment(
         "result": result,
     }
     if verify:
-        after_layer = find_layer(app, layer_name)
         bounds_after = read_layer_bounds(app, layer_name, layer_id)
-        payload["after_layer"] = layer_snapshot(after_layer, bounds_after) if after_layer is not None else None
+        after_layer_info: Optional[Dict[str, Any]] = None
+        layer_present: Optional[bool] = None
+        try:
+            after_layer = _find_layer_by_id_or_name(app, layer_name, layer_id)
+            if after_layer is not None:
+                after_layer_info = layer_snapshot(after_layer, bounds_after)
+                layer_present = True
+            else:
+                layer_present = False
+        except Exception:  # noqa: BLE001 - optional read-back must not fail a committed mutation
+            after_layer_info = None
+            layer_present = None
+        payload["after_layer"] = after_layer_info
         after_colors = None
         if before_samples is not None:
             points, before_colors = before_samples
@@ -587,10 +626,7 @@ def apply_pixel_adjustment(
             payload["verification"] = _compare_samples(before_colors, after_colors)
         else:
             payload["verification"] = _compare_samples(None, None)
-        if after_layer is None:
-            payload["verification"]["layer_present"] = False
-        else:
-            payload["verification"]["layer_present"] = True
+        payload["verification"]["layer_present"] = layer_present
     return payload
 
 
@@ -646,3 +682,36 @@ def format_error_response(exc: AdjustmentError, title: str) -> Tuple[str, str, D
     context: Dict[str, Any] = {"error_code": exc.error_code}
     context.update(exc.detail)
     return title, str(exc), context
+
+
+def run_adobe_layer_operation(
+    app_factory: Callable[[], Any],
+    *,
+    layer_name: Optional[str],
+    require_pixel: bool,
+    lock_check: str,
+    resolve_error_title: str,
+    build_message: Callable[[str], str],
+    execute: Callable[[Any, Any], Dict[str, Any]],
+    prompt: str,
+    failure_message: str = "Adobe operation failed",
+) -> Dict[str, Any]:
+    """Run session lookup, target-layer validation, and mutation under adobepy diagnostics.
+
+    Maps :class:`AdjustmentError` to :func:`adobe.dcc_mcp.adobe_error` and any
+    :class:`adobe.dcc_mcp.AdobePythonError` raised during connection, target
+    resolution, or mutation to :func:`adobe.dcc_mcp.adobe_exception` so callers
+    always receive structured ``context["adobepy"]`` and recovery suggestions.
+    """
+    try:
+        app = app_factory()
+        layer = resolve_target_layer(app, layer_name, require_pixel=require_pixel, lock_check=lock_check)
+        payload = execute(app, layer)
+    except AdjustmentError as exc:
+        title, msg, ctx = format_error_response(exc, resolve_error_title)
+        return adobe_error(title, msg, **ctx)
+    except AdobePythonError as exc:
+        return adobe_exception(exc, message=failure_message, prompt=prompt)
+
+    display_name = str(payload.get("layer_name") or getattr(layer, "name", "") or layer_name or "")
+    return adobe_success(build_message(display_name), prompt=prompt, **payload)
