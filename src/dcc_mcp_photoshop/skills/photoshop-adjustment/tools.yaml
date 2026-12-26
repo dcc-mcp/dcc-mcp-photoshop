@@ -94,3 +94,125 @@ tools:
     additionalProperties: false
     required:
     - lut_path
+- name: adjust_brightness_contrast
+  description: Adjust brightness and contrast on an unlocked pixel layer as a single undoable step
+  source_file: scripts/adjust_brightness_contrast.py
+  execution: sync
+  read_only: false
+  destructive: true
+  idempotent: false
+  input_schema:
+    type: object
+    properties:
+      brightness:
+        type: number
+        description: Brightness adjustment in [-150, 150].
+        minimum: -150
+        maximum: 150
+        default: 0.0
+      contrast:
+        type: number
+        description: Contrast adjustment in [-50, 100].
+        minimum: -50
+        maximum: 100
+        default: 0.0
+      layer_name:
+        type:
+        - string
+        - 'null'
+        description: Optional exact target layer name; defaults to the active layer.
+        default: null
+      use_legacy:
+        type: boolean
+        description: Use Photoshop's legacy linear brightness/contrast algorithm.
+        default: false
+      verify:
+        type: boolean
+        description: Read back layer metadata and composite samples after adjustment.
+        default: true
+    additionalProperties: false
+- name: adjust_hue_saturation
+  description: Adjust hue, saturation, and lightness on an unlocked pixel layer as a single undoable step
+  source_file: scripts/adjust_hue_saturation.py
+  execution: sync
+  read_only: false
+  destructive: true
+  idempotent: false
+  input_schema:
+    type: object
+    properties:
+      hue:
+        type: number
+        description: Hue shift in [-180, 180], or [0, 360] when colorize is true.
+        minimum: -180
+        maximum: 360
+        default: 0.0
+      saturation:
+        type: number
+        description: Saturation adjustment in [-100, 100].
+        minimum: -100
+        maximum: 100
+        default: 0.0
+      lightness:
+        type: number
+        description: Lightness adjustment in [-100, 100].
+        minimum: -100
+        maximum: 100
+        default: 0.0
+      colorize:
+        type: boolean
+        description: Enable monochromatic colorize mode.
+        default: false
+      layer_name:
+        type:
+        - string
+        - 'null'
+        description: Optional exact target layer name; defaults to the active layer.
+        default: null
+      verify:
+        type: boolean
+        description: Read back layer metadata and composite samples after adjustment.
+        default: true
+    additionalProperties: false
+- name: auto_levels
+  description: Apply Auto Levels tonal correction to an unlocked pixel layer as a single undoable step
+  source_file: scripts/auto_levels.py
+  execution: sync
+  read_only: false
+  destructive: true
+  idempotent: false
+  input_schema:
+    type: object
+    properties:
+      layer_name:
+        type:
+        - string
+        - 'null'
+        description: Optional exact target layer name; defaults to the active layer.
+        default: null
+      verify:
+        type: boolean
+        description: Read back layer metadata and composite samples after adjustment.
+        default: true
+    additionalProperties: false
+- name: invert
+  description: Invert pixel colors on an unlocked pixel layer as a single undoable step
+  source_file: scripts/invert.py
+  execution: sync
+  read_only: false
+  destructive: true
+  idempotent: false
+  input_schema:
+    type: object
+    properties:
+      layer_name:
+        type:
+        - string
+        - 'null'
+        description: Optional exact target layer name; defaults to the active layer.
+        default: null
+      verify:
+        type: boolean
+        description: Read back layer metadata and composite samples after adjustment.
+        default: true
+    additionalProperties: false
