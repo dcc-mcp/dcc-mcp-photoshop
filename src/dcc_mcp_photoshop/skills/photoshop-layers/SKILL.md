@@ -17,8 +17,9 @@ metadata:
     - opacity
     - visibility
     - blend
+    - transform
     - adobe
-    search-hint: layer create delete rename duplicate opacity blend mode fill group
+    search-hint: layer create delete rename duplicate opacity blend mode fill group transform move scale rotate
     tools: tools.yaml
     recall-context:
       app_type: photoshop
@@ -29,7 +30,8 @@ metadata:
 # photoshop-layers
 
 Layer management skill for Adobe Photoshop. Provides complete CRUD operations
-on document layers plus visual property changes (opacity, blend mode, fill).
+on document layers plus visual property changes (opacity, blend mode, fill)
+and layer transforms (move, scale, rotate).
 
 ## Tools
 
@@ -42,6 +44,7 @@ on document layers plus visual property changes (opacity, blend mode, fill).
 - `set_layer_blend_mode` — Change blend mode
 - `fill_layer` — Fill with solid color
 - `verify_layer_batch` — Report layers that contribute nothing to the composite
+- `transform_layer` — Move, scale, and/or rotate a named layer with bounds read-back
 
 ## Silent no-ops
 

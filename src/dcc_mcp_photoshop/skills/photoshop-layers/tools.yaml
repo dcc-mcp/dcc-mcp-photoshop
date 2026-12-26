@@ -222,3 +222,72 @@ tools:
     additionalProperties: false
     required:
     - name
+- name: transform_layer
+  description: Move, scale, and/or rotate a named layer as a single undoable step with bounds read-back.
+  source_file: scripts/transform_layer.py
+  execution: sync
+  read_only: false
+  destructive: true
+  idempotent: false
+  input_schema:
+    type: object
+    properties:
+      name:
+        type: string
+        description: Exact name of the target layer.
+      dx:
+        type: number
+        description: Horizontal translation offset in pixels.
+        default: 0.0
+      dy:
+        type: number
+        description: Vertical translation offset in pixels.
+        default: 0.0
+      scale_x:
+        type: number
+        description: Horizontal scale factor as a percentage (> 0).
+        exclusiveMinimum: 0
+        default: 100.0
+      scale_y:
+        type: number
+        description: Vertical scale factor as a percentage (> 0).
+        exclusiveMinimum: 0
+        default: 100.0
+      angle:
+        type: number
+        description: Clockwise rotation angle in degrees within [-360, 360].
+        minimum: -360
+        maximum: 360
+        default: 0.0
+      anchor:
+        type: string
+        description: Transform reference anchor point.
+        enum:
+        - bottom_center
+        - bottom_left
+        - bottom_right
+        - center
+        - middle_left
+        - middle_right
+        - top_center
+        - top_left
+        - top_right
+        default: center
+      interpolation:
+        type: string
+        description: Resampling interpolation algorithm.
+        enum:
+        - bicubic
+        - bicubic_automatic
+        - bicubic_sharper
+        - bicubic_smoother
+        - bilinear
+        - nearest
+        default: bicubic
+      verify:
+        type: boolean
+        description: Read back layer bounds before and after transforming.
+        default: true
+    additionalProperties: false
+    required:
+    - name
