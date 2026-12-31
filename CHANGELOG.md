@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.52](https://github.com/dcc-mcp/dcc-mcp-photoshop/compare/v0.1.51...v0.1.52) (2026-12-31)
+
+
+### Bug Fixes
+
+* **install:** preserve venv symlink path for --python interpreter ([75a2c65](https://github.com/dcc-mcp/dcc-mcp-photoshop/commit/75a2c65605818da3d883c889ee7c5b8901b02fd2))
+* **install:** resolve interpreter parent to match filesystem semantics ([61f6a36](https://github.com/dcc-mcp/dcc-mcp-photoshop/commit/61f6a361b956d34124c944342f6f07aa7061ce18))
+
 ## [0.1.51](https://github.com/dcc-mcp/dcc-mcp-photoshop/compare/v0.1.50...v0.1.51) (2026-12-27)
 
 
